@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, LogIn, User } from 'lucide-vue-next'
 import { loginRequest } from '../api/auth.js'
@@ -9,11 +9,16 @@ const route = useRoute()
 const router = useRouter()
 const { login } = useAuth()
 
-const username = ref('')
+const username = ref(typeof route.query.username === 'string' ? route.query.username : '')
 const password = ref('')
 const showPassword = ref(false)
 const submitting = ref(false)
 const errorMessage = ref('')
+
+// 输入时清除上一次的错误提示
+watch([username, password], () => {
+  errorMessage.value = ''
+})
 
 const justRegistered = computed(() => route.query.registered === '1')
 

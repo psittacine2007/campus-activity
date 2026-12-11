@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { AlertCircle, Check, CheckCircle2, LogOut, Pencil, UserRound, X } from 'lucide-vue-next'
 import { getMe, updateMe } from '../api/auth.js'
@@ -21,6 +21,12 @@ const submitting = ref(false)
 const loading = ref(true)
 const message = ref('')
 const errorMessage = ref('')
+
+// 修改任意字段时清除旧提示
+watch(form, () => {
+  errorMessage.value = ''
+  message.value = ''
+}, { deep: true })
 
 const joinedAt = computed(() => {
   const value = auth.user?.createdAt
@@ -101,6 +107,7 @@ async function save() {
 }
 
 function handleLogout() {
+  if (!window.confirm('确定要退出登录吗？')) return
   logout()
   router.push('/activities')
 }

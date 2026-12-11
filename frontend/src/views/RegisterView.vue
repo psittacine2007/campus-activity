@@ -48,7 +48,7 @@ async function handleRegister() {
       nickname: form.value.nickname.trim() || null,
       college: form.value.college.trim() || null
     })
-    await router.push({ name: 'login', query: { registered: '1' } })
+    await router.push({ name: 'login', query: { registered: '1', username: form.value.username.trim() } })
   } catch (error) {
     errorMessage.value = error.userMessage || '注册失败，请稍后重试'
   } finally {
