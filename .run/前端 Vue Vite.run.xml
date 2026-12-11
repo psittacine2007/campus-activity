@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="前端 Vue Vite" type="js.build_tools.npm" factoryName="npm">
+    <option name="node-interpreter" value="project" />
+    <option name="package-json" value="$PROJECT_DIR$/frontend/package.json" />
+    <option name="command" value="run" />
+    <option name="scripts" value="dev" />
+    <option name="arguments" value="" />
+    <option name="working-dir" value="$PROJECT_DIR$/frontend" />
+    <method v="2" />
+  </configuration>
+</component>

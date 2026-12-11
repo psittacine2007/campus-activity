@@ -1,0 +1,73 @@
+package com.campus.activity.service;
+
+import com.campus.activity.common.BusinessException;
+import com.campus.activity.dto.LoginRequest;
+import com.campus.activity.dto.RegisterRequest;
+import com.campus.activity.dto.UserUpdateRequest;
+import com.campus.activity.entity.User;
+import com.campus.activity.mapper.UserMapper;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserService {
+
+    private final UserMapper userMapper;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    public UserService(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
+
+    public User getById(int id) {
+        User user = userMapper.findById(id);
+        if (user == null) {
+            throw BusinessException.notFound("用户不存在");
+        }
+        user.setPassword(null);
+        return user;
+    }
+
+    public User register(RegisterRequest req) {
+        if (userMapper.findByUsername(req.getUsername()) != null) {
+            throw BusinessException.badRequest("用户名已存在");
+        }
+        User user = new User();
+        user.setUsername(req.getUsername());
+        user.setPassword(encoder.encode(req.getPassword()));
+        user.setNickname(req.getNickname() == null ? req.getUsername() : req.getNickname());
+        user.setCollege(req.getCollege());
+        userMapper.insert(user);
+        user.setPassword(null);
+        return user;
+    }
+
+    public User login(LoginRequest req) {
+        User user = userMapper.findByUsername(req.getUsername());
+        // 用户不存在与密码错误统一提示，避免被枚举用户名
+        if (user == null || !encoder.matches(req.getPassword(), user.getPassword())) {
+            throw BusinessException.badRequest("用户名或密码错误");
+        }
+        user.setPassword(null);
+        return user;
+    }
+
+    public User updateProfile(int userId, UserUpdateRequest req) {
+        User user = userMapper.findById(userId);
+        if (user == null) {
+            throw BusinessException.notFound("用户不存在");
+        }
+
+        if (req.getNickname() != null) user.setNickname(req.getNickname());
+        if (req.getCollege() != null) user.setCollege(req.getCollege());
+        if (req.getEmail() != null) user.setEmail(req.getEmail());
+        if (req.getPhone() != null) user.setPhone(req.getPhone());
+        if (req.getBio() != null) user.setBio(req.getBio());
+        if (req.getAvatar() != null) user.setAvatar(req.getAvatar());
+
+        userMapper.updateProfile(user);
+
+        user.setPassword(null);
+        return user;
+    }
+}

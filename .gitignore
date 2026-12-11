@@ -1,0 +1,21 @@
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+
+# Java / Maven
+target/
+
+# Vue / Node
+node_modules/
+dist/
+*.local
+
+# 本地配置与日志
+.env
+application-local.yml
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.activity.mapper.ActivityMapper">
+
+    <sql id="activityColumns">
+        a.id, a.title, a.category, a.college, a.image, a.location,
+        a.start_time, a.end_time, a.description, a.organizer
+    </sql>
+
+    <sql id="joinCountColumn">
+        (SELECT COUNT(*) FROM user_activity uac WHERE uac.activity_id = a.id) AS join_count
+    </sql>
+
+    <sql id="listConditions">
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND a.title LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.category != null and query.category != ''">
+                AND a.category = #{query.category}
+            </if>
+            <if test="query.college != null and query.college != ''">
+                AND a.college = #{query.college}
+            </if>
+            <if test="query.status == 'upcoming'">
+                AND a.start_time &gt; NOW()
+            </if>
+            <if test="query.status == 'ongoing'">
+                AND a.start_time &lt;= NOW() AND a.end_time &gt; NOW()
+            </if>
+            <if test="query.status == 'ended'">
+                AND a.end_time &lt;= NOW()
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectList" resultType="com.campus.activity.entity.Activity">
+        SELECT
+        <include refid="activityColumns"/>,
+        CASE WHEN ua.id IS NULL THEN FALSE ELSE TRUE END AS joined,
+        <include refid="joinCountColumn"/>
+        FROM activities a
+        LEFT JOIN user_activity ua
+          ON ua.activity_id = a.id AND ua.user_id = #{userId}
+        <include refid="listConditions"/>
+        <choose>
+            <when test="query.sort == 'hot'">
+                ORDER BY join_count DESC, a.start_time ASC, a.id ASC
+            </when>
+            <otherwise>
+                ORDER BY a.start_time ASC, a.id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectById" resultType="com.campus.activity.entity.Activity">
+        SELECT
+        <include refid="activityColumns"/>,
+        CASE WHEN ua.id IS NULL THEN FALSE ELSE TRUE END AS joined,
+        <include refid="joinCountColumn"/>
+        FROM activities a
+        LEFT JOIN user_activity ua
+          ON ua.activity_id = a.id AND ua.user_id = #{userId}
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectMyActivities" resultType="com.campus.activity.entity.Activity">
+        SELECT
+        <include refid="activityColumns"/>,
+        TRUE AS joined,
+        <include refid="joinCountColumn"/>,
+        ua.created_at AS joined_at
+        FROM activities a
+        INNER JOIN user_activity ua ON ua.activity_id = a.id
+        <where>
+            AND ua.user_id = #{userId}
+            <if test="status == 'upcoming'">
+                AND a.start_time &gt; NOW()
+            </if>
+            <if test="status == 'ongoing'">
+                AND a.start_time &lt;= NOW() AND a.end_time &gt; NOW()
+            </if>
+            <if test="status == 'ended'">
+                AND a.end_time &lt;= NOW()
+            </if>
+        </where>
+        ORDER BY a.start_time ASC, a.id ASC
+    </select>
+</mapper>

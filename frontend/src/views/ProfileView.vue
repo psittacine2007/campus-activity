@@ -1,0 +1,554 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { AlertCircle, Check, CheckCircle2, LogOut, Pencil, UserRound, X } from 'lucide-vue-next'
+import { getMe, updateMe } from '../api/auth.js'
+import { useAuth } from '../stores/auth.js'
+
+const router = useRouter()
+const { auth, updateUser, logout } = useAuth()
+
+const form = ref({
+  nickname: '',
+  college: '',
+  email: '',
+  phone: '',
+  bio: '',
+  avatar: ''
+})
+const editMode = ref(false)
+const submitting = ref(false)
+const loading = ref(true)
+const message = ref('')
+const errorMessage = ref('')
+
+const joinedAt = computed(() => {
+  const value = auth.user?.createdAt
+  return value ? String(value).slice(0, 10).replaceAll('-', '/') : '—'
+})
+
+function fillForm(user) {
+  form.value = {
+    nickname: user?.nickname || '',
+    college: user?.college || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    bio: user?.bio || '',
+    avatar: user?.avatar || ''
+  }
+}
+
+onMounted(async () => {
+  fillForm(auth.user)
+  try {
+    const user = await getMe()
+    fillForm(user)
+    updateUser(user)
+  } catch (error) {
+    errorMessage.value = error.userMessage || '加载资料失败'
+  } finally {
+    loading.value = false
+  }
+})
+
+function startEdit() {
+  message.value = ''
+  errorMessage.value = ''
+  editMode.value = true
+}
+
+function cancelEdit() {
+  fillForm(auth.user)
+  editMode.value = false
+  errorMessage.value = ''
+}
+
+function validate() {
+  if (!form.value.nickname.trim()) return '昵称不能为空'
+  if (form.value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.value.email)) return '邮箱格式不正确'
+  if (form.value.phone && !/^1[3-9]\d{9}$/.test(form.value.phone)) return '手机号格式不正确'
+  return ''
+}
+
+async function save() {
+  errorMessage.value = ''
+  message.value = ''
+  const problem = validate()
+  if (problem) {
+    errorMessage.value = problem
+    return
+  }
+
+  submitting.value = true
+  try {
+    const user = await updateMe({
+      nickname: form.value.nickname.trim(),
+      college: form.value.college.trim() || null,
+      email: form.value.email.trim() || null,
+      phone: form.value.phone.trim() || null,
+      bio: form.value.bio.trim() || null,
+      avatar: form.value.avatar.trim() || null
+    })
+    fillForm(user)
+    updateUser(user)
+    editMode.value = false
+    message.value = '资料已保存'
+  } catch (error) {
+    errorMessage.value = error.userMessage || '保存失败，请稍后重试'
+  } finally {
+    submitting.value = false
+  }
+}
+
+function handleLogout() {
+  logout()
+  router.push('/activities')
+}
+</script>
+
+<template>
+  <div class="container auth-container">
+    <section class="auth-shell">
+      <!-- 左侧：资料概览 -->
+      <aside class="auth-brand">
+        <p class="brand-kicker">MY PROFILE</p>
+
+        <div class="avatar" aria-hidden="true">
+          <UserRound :size="30" />
+        </div>
+
+        <h1 class="profile-name">{{ form.nickname || auth.user?.username || '未登录' }}</h1>
+        <p class="profile-meta">@{{ auth.user?.username }} · {{ form.college || '未填写学院' }}</p>
+
+        <p class="profile-bio">{{ form.bio || '还没有填写个人简介' }}</p>
+
+        <dl class="profile-facts">
+          <div>
+            <dt>注册时间</dt>
+            <dd>{{ joinedAt }}</dd>
+          </div>
+          <div>
+            <dt>邮箱</dt>
+            <dd>{{ form.email || '未填写' }}</dd>
+          </div>
+          <div>
+            <dt>手机号</dt>
+            <dd>{{ form.phone || '未填写' }}</dd>
+          </div>
+        </dl>
+
+        <button type="button" class="logout-button" @click="handleLogout">
+          <LogOut :size="16" aria-hidden="true" />退出登录
+        </button>
+
+        <div class="brand-deco" aria-hidden="true">
+          <span class="block block-a"></span>
+          <span class="block block-b"></span>
+        </div>
+      </aside>
+
+      <!-- 右侧：可编辑资料 -->
+      <div class="auth-panel">
+        <p class="section-kicker">ACCOUNT INFO</p>
+        <h2 class="panel-title">个人资料</h2>
+
+        <p v-if="loading" class="profile-hint">正在加载资料…</p>
+
+        <form class="login-form" novalidate @submit.prevent="save">
+          <div class="profile-grid">
+            <div class="login-field">
+              <label for="profile-nickname">昵称</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <input
+                  id="profile-nickname"
+                  v-model="form.nickname"
+                  type="text"
+                  placeholder="请输入昵称"
+                  :disabled="!editMode || submitting"
+                />
+              </div>
+            </div>
+
+            <div class="login-field">
+              <label for="profile-college">学院</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <input
+                  id="profile-college"
+                  v-model="form.college"
+                  type="text"
+                  placeholder="如 软件工程"
+                  :disabled="!editMode || submitting"
+                />
+              </div>
+            </div>
+
+            <div class="login-field">
+              <label for="profile-email">邮箱</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <input
+                  id="profile-email"
+                  v-model="form.email"
+                  type="email"
+                  placeholder="选填"
+                  :disabled="!editMode || submitting"
+                />
+              </div>
+            </div>
+
+            <div class="login-field">
+              <label for="profile-phone">手机号</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <input
+                  id="profile-phone"
+                  v-model="form.phone"
+                  type="tel"
+                  placeholder="选填，11 位"
+                  :disabled="!editMode || submitting"
+                />
+              </div>
+            </div>
+
+            <div class="login-field full">
+              <label for="profile-bio">个人简介</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <textarea
+                  id="profile-bio"
+                  v-model="form.bio"
+                  rows="4"
+                  placeholder="介绍一下自己，最多 255 字"
+                  :disabled="!editMode || submitting"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <p v-if="errorMessage" class="error-message error-with-icon" role="alert">
+            <AlertCircle :size="16" aria-hidden="true" />{{ errorMessage }}
+          </p>
+          <p v-if="message" class="success-message" role="status">
+            <CheckCircle2 :size="16" aria-hidden="true" />{{ message }}
+          </p>
+
+          <div class="profile-actions">
+            <template v-if="!editMode">
+              <button type="button" class="button button-primary edit-button" @click="startEdit">
+                <Pencil :size="18" aria-hidden="true" />编辑资料
+              </button>
+            </template>
+            <template v-else>
+              <button type="submit" class="button button-primary edit-button" :disabled="submitting">
+                <span v-if="submitting" class="spinner" aria-hidden="true"></span>
+                <Check v-else :size="18" aria-hidden="true" />
+                {{ submitting ? '保存中…' : '保存' }}
+              </button>
+              <button type="button" class="button cancel-button" :disabled="submitting" @click="cancelEdit">
+                <X :size="18" aria-hidden="true" />取消
+              </button>
+            </template>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.auth-container {
+  max-width: 1040px;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  margin-block: 56px 80px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+/* 左侧 */
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 36px 44px;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.brand-kicker {
+  margin-bottom: 26px;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-brand);
+  margin-bottom: 18px;
+}
+
+.profile-name {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.profile-meta {
+  margin: 0 0 18px;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 14px;
+}
+
+.profile-bio {
+  margin: 0 0 24px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.profile-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.profile-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.profile-facts dt {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.profile-facts dd {
+  margin: 0;
+  color: #fff;
+  text-align: right;
+  word-break: break-all;
+}
+
+.logout-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.logout-button:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-brand);
+}
+
+.brand-deco {
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 140px;
+  height: 140px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.block {
+  position: absolute;
+  display: block;
+}
+
+.block-a {
+  right: 0;
+  top: 0;
+  width: 80px;
+  height: 80px;
+  background: var(--color-accent);
+}
+
+.block-b {
+  right: 62px;
+  top: 62px;
+  width: 34px;
+  height: 34px;
+  background: var(--color-info);
+}
+
+/* 右侧 */
+.auth-panel {
+  padding: 44px 40px 36px;
+}
+
+.panel-title {
+  margin: 0 0 22px;
+  font-size: 26px;
+}
+
+.profile-hint {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.input-shell {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  background: #fff;
+}
+
+.input-shell:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+}
+
+.input-shell input:focus-visible,
+.input-shell textarea:focus-visible {
+  outline: none;
+}
+
+.eye-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -4px;
+}
+
+.input-shell.readonly {
+  border-color: var(--color-border);
+  background: color-mix(in oklab, var(--color-surface) 70%, var(--color-bg));
+}
+
+.input-shell input,
+.input-shell textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 12px;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.input-shell input:disabled,
+.input-shell textarea:disabled {
+  color: var(--color-text-muted);
+  -webkit-text-fill-color: var(--color-text-muted);
+}
+
+.error-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.success-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--color-brand);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.edit-button {
+  min-width: 140px;
+  box-shadow: 4px 4px 0 var(--color-brand);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.edit-button:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-brand);
+}
+
+.edit-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-brand);
+}
+
+.cancel-button {
+  background: transparent;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    margin-block: 32px 56px;
+  }
+
+  .auth-brand {
+    padding: 32px 26px 36px;
+  }
+
+  .auth-panel {
+    padding: 30px 26px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .logout-button {
+    margin-top: 20px;
+  }
+}
+/* 隐藏 Edge/IE 自带的密码显示按钮，避免与页面眼睛图标重复 */
+.input-shell input::-ms-reveal,
+.input-shell input::-ms-clear {
+  display: none;
+}
+</style>

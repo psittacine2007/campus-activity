@@ -1,0 +1,481 @@
+# 校园活动平台 · 接口文档（API Contract）
+
+> 版本：v0.1（2026-12-07）
+> 后端：Spring Boot 4.0.10 + MyBatis + MySQL 8.0.46
+> 前端：Vue 3 + Vite + Axios
+> 维护：乙（用户模块）· 复审：甲（活动模块）
+
+---
+
+## 一、通用约定
+
+### 1.1 地址
+
+| 环境 | 后端地址 |
+|---|---|
+| 本地开发 | `http://localhost:8080` |
+| 前端开发服务器 | `http://localhost:5173` |
+
+前端两种调用方式二选一：
+
+- **Vite proxy**（推荐）：`/api` 代理到 `http://localhost:8080`，请求写相对路径 `/api/xxx`
+- **直连**：写完整地址，依赖后端 CORS 配置
+
+### 1.2 认证
+
+登录成功后返回 JWT，之后需要登录的接口都要带请求头：
+
+```
+Authorization: Bearer <token>
+```
+
+- token 有效期 **7 天**
+- 服务端不保存 token，重启后端不影响已签发的 token
+- 前端建议存 `localStorage.setItem('token', token)`
+
+### 1.3 统一响应格式
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": {}
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| code | int | 200 成功；400 参数/业务错误；401 未登录 |
+| message | string | 提示文案，可直接展示给用户 |
+| data | any | 业务数据，失败时为 null |
+
+### 1.4 HTTP 状态码
+
+| 状态码 | 场景 | 响应体 |
+|---|---|---|
+| 200 | 成功 | `{code:200, message:"ok", data:...}` |
+| 400 | 参数校验失败、业务错误（用户名已存在、密码错误） | `{code:400, message:"...", data:null}` |
+| 401 | 未带 token / token 无效或过期 | `{code:401, message:"未登录", data:null}` |
+| 404 | 资源不存在 | Spring 默认错误体 |
+
+> 前端拦截器建议：`401` → 清掉本地 token 并跳登录页；其他 → 用 `message` 弹提示。
+
+### 1.5 时间格式
+
+统一 **ISO 8601**：`2026-12-07T10:00:00`（由 `LocalDateTime` 序列化产生）。
+
+前端展示时自行格式化为 `2026-12-07 10:00`。
+
+---
+
+## 二、用户模块（乙 · 已实现）
+
+### 2.1 注册
+
+```
+POST /api/auth/register
+Content-Type: application/json
+```
+
+**请求体**
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| username | string | ✅ | 3–20 位，唯一 |
+| password | string | ✅ | 6–20 位 |
+| nickname | string | ❌ | 不传则默认等于 username |
+| college | string | ❌ | 学院 |
+
+```json
+{
+  "username": "tom",
+  "password": "123456",
+  "nickname": "汤姆",
+  "college": "软件工程"
+}
+```
+
+**成功响应 200**
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": {
+    "id": 2,
+    "username": "tom",
+    "nickname": "汤姆",
+    "college": "软件工程",
+    "email": null,
+    "phone": null,
+    "bio": null,
+    "avatar": null,
+    "createdAt": "2026-12-07T19:20:00"
+  }
+}
+```
+
+**失败**
+
+| 情况 | HTTP | message |
+|---|---|---|
+| 用户名为空 / 密码太短 | 400 | 具体校验提示 |
+| 用户名已存在 | 400 | 用户名已存在 |
+
+---
+
+### 2.2 登录
+
+```
+POST /api/auth/login
+Content-Type: application/json
+```
+
+**请求体**
+
+| 字段 | 类型 | 必填 |
+|---|---|---|
+| username | string | ✅ |
+| password | string | ✅ |
+
+```json
+{ "username": "tom", "password": "123456" }
+```
+
+**成功响应 200**
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": {
+    "token": "eyJhbGciOiJIUzM4NCJ9...",
+    "user": {
+      "id": 2,
+      "username": "tom",
+      "nickname": "汤姆",
+      "college": "软件工程",
+      "email": "tom@example.com",
+      "phone": "13800138000",
+      "bio": "华东师大软件工程",
+      "avatar": null,
+      "createdAt": "2026-12-07T19:20:00"
+    }
+  }
+}
+```
+
+**失败**
+
+| 情况 | HTTP | message |
+|---|---|---|
+| 用户不存在或密码错误 | 400 | 用户名或密码错误 |
+
+> 两种情况故意返回同一句，防止被枚举用户名。
+
+---
+
+### 2.3 获取当前用户资料
+
+```
+GET /api/users/me
+Authorization: Bearer <token>
+```
+
+**成功响应 200**
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": {
+    "id": 2,
+    "username": "tom",
+    "nickname": "汤姆",
+    "college": "软件工程",
+    "email": "tom@example.com",
+    "phone": "13800138000",
+    "bio": "华东师大软件工程",
+    "avatar": null,
+    "createdAt": "2026-12-07T19:20:00"
+  }
+}
+```
+
+**失败**：`401 未登录`
+
+---
+
+### 2.4 修改当前用户资料
+
+```
+PUT /api/users/me
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+**请求体**（全部可选，只覆盖传了值的字段）
+
+| 字段 | 类型 | 校验 |
+|---|---|---|
+| nickname | string | ≤ 50 字符 |
+| college | string | ≤ 50 字符 |
+| email | string | 邮箱格式，≤ 100 |
+| phone | string | `^1[3-9]\d{9}$` |
+| bio | string | ≤ 255 字符 |
+| avatar | string | ≤ 255 字符 |
+
+```json
+{
+  "nickname": "汤姆猫",
+  "email": "tom@example.com",
+  "phone": "13800138000",
+  "bio": "华东师大软件工程"
+}
+```
+
+**成功响应 200**
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": { "id": 2, "nickname": "汤姆猫", "...": "..." }
+}
+```
+
+**失败**
+
+| 情况 | HTTP | message |
+|---|---|---|
+| 手机号格式错误 | 400 | 手机号格式不正确 |
+| 邮箱格式错误 | 400 | 邮箱格式不正确 |
+| token 无效 | 401 | 登录已过期，请重新登录 |
+
+> 修改接口的 userId **只从 token 解析**，请求体里传 id 会被忽略，不存在越权改他人资料的可能。
+
+---
+
+## 三、活动模块（甲 · 契约已确认，待实现）
+
+> 以下 4 项已于 2026-12-10 与甲确认，实现时按此执行，不再变更：
+> 1. `status` 使用英文枚举 `upcoming / ongoing / ended`，前端负责映射成中文标签
+> 2. `joined` 由后端根据 token 中的 userId 计算，前端不计算
+> 3. “我的活动”路径为 `/api/users/me/activities`
+> 4. 活动对象包含 `joinCount`（当前报名人数）
+
+### 3.1 活动列表
+
+```
+GET /api/activities?keyword=&category=&status=&college=&sort=
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| keyword | string | ❌ | 按标题模糊搜索 |
+| category | string | ❌ | 学术讲座 / 文体活动 / 志愿活动 / 社团活动 |
+| status | string | ❌ | upcoming / ongoing / ended |
+| college | string | ❌ | 学院筛选 |
+| sort | string | ❌ | `time`（默认，按开始时间）/ `hot`（按报名人数） |
+
+**成功响应 200**
+
+```json
+{
+  "code": 200,
+  "message": "ok",
+  "data": [
+    {
+      "id": 1,
+      "title": "人工智能前沿讲座",
+      "category": "学术讲座",
+      "college": "计算机科学与技术学院",
+      "image": "/images/activity1.jpg",
+      "location": "理科大楼 A504",
+      "startTime": "2026-12-10T14:00:00",
+      "endTime": "2026-12-10T16:00:00",
+      "description": "介绍大模型的最新进展……",
+      "organizer": "计算机学院学生会",
+      "status": "upcoming",
+      "joined": false,
+      "joinCount": 42
+    }
+  ]
+}
+```
+
+**字段说明**
+
+| 字段 | 说明 |
+|---|---|
+| status | 后端按 `now` 与 start/end 计算，前端不计算 |
+| joined | 当前登录用户是否已报名；未登录时恒为 false |
+| joinCount | 报名人数，用于热门排序和展示 |
+
+---
+
+### 3.2 活动详情
+
+```
+GET /api/activities/{id}
+```
+
+**成功响应 200**：`data` 为单个活动对象（字段同上）
+
+**失败**：`404` 活动不存在
+
+---
+
+### 3.3 报名
+
+```
+POST /api/activities/{id}/join
+Authorization: Bearer <token>
+```
+
+**成功响应 200**
+
+```json
+{ "code": 200, "message": "报名成功", "data": true }
+```
+
+**失败**
+
+| 情况 | HTTP | message |
+|---|---|---|
+| 未登录 | 401 | 未登录 |
+| 活动不存在 | 404 | 活动不存在 |
+| 重复报名 | 400 | 已报名该活动 |
+| 活动已结束 | 400 | 活动已结束，无法报名 |
+
+---
+
+### 3.4 取消报名
+
+```
+DELETE /api/activities/{id}/join
+Authorization: Bearer <token>
+```
+
+**成功响应 200**
+
+```json
+{ "code": 200, "message": "已取消报名", "data": true }
+```
+
+**失败**：401 未登录 / 400 未报名该活动
+
+---
+
+### 3.5 我的活动
+
+```
+GET /api/users/me/activities
+Authorization: Bearer <token>
+```
+
+**成功响应 200**：`data` 为活动数组，每个对象在 3.1 的字段基础上加：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| joinedAt | string | 报名时间 |
+
+**失败**：401
+
+---
+
+## 四、数据模型
+
+### 4.1 users（乙）
+
+```sql
+CREATE TABLE users (
+  id         INT PRIMARY KEY AUTO_INCREMENT,
+  username   VARCHAR(50)  NOT NULL UNIQUE,
+  password   VARCHAR(100) NOT NULL,           -- BCrypt 密文
+  nickname   VARCHAR(50),
+  college    VARCHAR(50),
+  email      VARCHAR(100),
+  phone      VARCHAR(20),
+  bio        VARCHAR(255),
+  avatar     VARCHAR(255),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 4.2 activities（甲）
+
+```sql
+CREATE TABLE activities (
+  id          INT PRIMARY KEY AUTO_INCREMENT,
+  title       VARCHAR(100) NOT NULL,
+  category    VARCHAR(30)  NOT NULL,
+  college     VARCHAR(50),
+  image       VARCHAR(255),
+  location    VARCHAR(100),
+  start_time  DATETIME NOT NULL,
+  end_time    DATETIME NOT NULL,
+  description TEXT,
+  organizer   VARCHAR(100),
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+### 4.3 user_activity（甲）
+
+```sql
+CREATE TABLE user_activity (
+  id          INT PRIMARY KEY AUTO_INCREMENT,
+  user_id     INT NOT NULL,
+  activity_id INT NOT NULL,
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_activity (user_id, activity_id),
+  CONSTRAINT fk_ua_user     FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
+  CONSTRAINT fk_ua_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+> `UNIQUE(user_id, activity_id)` 是防重复报名的最后一道防线，Service 里也要先判断一次。
+
+---
+
+## 五、前端对接约定
+
+| 事项 | 约定 |
+|---|---|
+| token 键名 | `localStorage.getItem('token')` |
+| 请求头 | `Authorization: Bearer ${token}` |
+| 401 处理 | 清除 token，跳转 `/login` |
+| 错误提示 | 优先显示 `response.data.message` |
+| 时间展示 | 后端返回 ISO 字符串，前端格式化 |
+| 开发代理 | `/api` → `http://localhost:8080` |
+
+**Axios 拦截器建议（甲实现）**
+
+```js
+request.interceptors.request.use(config => {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+request.interceptors.response.use(
+  res => res.data,
+  err => {
+    if (err.response?.status === 401) {
+      localStorage.removeItem('token')
+      router.push('/login')
+    }
+    return Promise.reject(err)
+  }
+)
+```
+
+---
+
+## 六、变更记录
+
+| 日期 | 版本 | 变更 | 负责人 |
+|---|---|---|---|
+| 2026-12-07 | v0.1 | 初版：用户模块接口定稿，活动模块契约先行 | 乙 |
+| 2026-12-10 | v0.2 | 活动模块 4 项约定（status 枚举 / joined / 路径 / joinCount）确认 | 乙、甲 |

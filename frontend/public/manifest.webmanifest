@@ -1,0 +1,14 @@
+{
+  "name": "校园活动发现与个人计划平台",
+  "short_name": "校园活动",
+  "description": "发现校园讲座、文体活动、志愿服务与社团活动。",
+  "lang": "zh-CN",
+  "start_url": "/activities",
+  "display": "standalone",
+  "background_color": "#f6f6f6",
+  "theme_color": "#262262",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

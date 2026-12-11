@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campus-activity-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/campus_activity?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  jwt:
+    # 仅用于本地联调的默认值；必须与成员乙 JwtUtil 的原始密钥完全一致。
+    # 正式运行请通过 JWT_SECRET 环境变量配置，不要提交真实密钥。
+    secret: ${JWT_SECRET:campus-activity-local-only-jwt-secret-change-before-shared-use}
+    expire-ms: 604800000
+
+logging:
+  level:
+    com.campus.activity.mapper: debug

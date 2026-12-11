@@ -1,0 +1,267 @@
+# 校园活动发现与个人计划平台
+
+> JavaEE 课程大项目 · 选题 A · 两人小组
+> 前端 Vue 3 + Vite · 后端 Spring Boot 4 + MyBatis · 数据库 MySQL 8
+
+一个面向校园活动的浏览与报名平台：学生可以浏览、搜索、筛选校园活动，报名或取消报名，查看「我的活动」，并维护个人资料。
+
+技术链路：
+
+```
+Vue 3 (5173) ──HTTP/JSON──> Spring Boot (8080) ──MyBatis──> MySQL (3306)
+```
+
+---
+
+## 一、成员与分工
+
+| 成员 | 负责内容 |
+|---|---|
+| 甲 | 前端公共框架（Vue 工程、路由、Axios 封装、全局样式、导航栏）；活动模块三个页面（列表 / 详情 / 我的活动）；活动与报名的后端接口；`activities`、`user_activity` 表及测试数据；13 项后端自动化测试 |
+| 乙 | 后端公共框架整合（统一响应、全局异常、跨域）；用户模块（注册、登录、JWT、个人中心接口）；`users` 表；注册 / 登录 / 个人中心三个页面；数据库脚本整合；接口文档与本文档 |
+
+共同完成：接口契约、联调测试、PPT 与课堂演示。
+
+---
+
+## 二、技术栈与版本
+
+| 组件 | 版本 / 说明 |
+|---|---|
+| JDK | 21 |
+| Spring Boot | 4.0.10 |
+| MyBatis | mybatis-spring-boot-starter 4.0.1 |
+| MySQL | 8.0.46（8.x 均可） |
+| JWT | jjwt 0.12.6，HS 算法，Bearer 认证 |
+| 前端 | Vue 3 + Vite 6 + Vue Router 4 + Axios |
+| 图标 | lucide-vue-next |
+| 构建 | Maven Wrapper 3.3.4 / Maven 3.9.x |
+| 开发工具 | IntelliJ IDEA + VS Code |
+
+---
+
+## 三、目录结构
+
+```
+campus-activity/
+├─ backend/                      Spring Boot 后端
+│  ├─ src/main/java/com/campus/activity/
+│  │  ├─ CampusActivityApplication.java
+│  │  ├─ auth/                  @CurrentUser 注解、JWT 解析、参数解析器
+│  │  ├─ common/                ApiResponse、BusinessException、全局异常处理
+│  │  ├─ config/                WebConfig（跨域 + 参数解析器）
+│  │  ├─ controller/            ActivityController、AuthController、UserController
+│  │  ├─ dto/                   ActivityQuery/ActivityResponse、登录注册 DTO
+│  │  ├─ entity/                Activity、ActivityStatus、UserActivity、User
+│  │  ├─ mapper/                ActivityMapper、UserActivityMapper、UserMapper
+│  │  ├─ service/               ActivityService、UserService
+│  │  └─ util/                  JwtUtil（签发 token）
+│  ├─ src/main/resources/
+│  │  ├─ application.yml
+│  │  ├─ application-example.yml
+│  │  └─ mapper/ActivityMapper.xml
+│  └─ src/test/                 13 项接口自动化测试（H2 内存库）
+├─ frontend/                     Vue 3 前端
+│  └─ src/
+│     ├─ api/                   request.js（Axios 封装）、auth.js、activity.js
+│     ├─ components/            Navbar、ActivityCard、SearchBar、FilterBar、EmptyState、LoadingState
+│     ├─ router/index.js        路由与登录守卫
+│     ├─ stores/auth.js         token / user 状态
+│     ├─ views/                 6 个页面（见下）
+│     └─ assets/main.css        全局设计变量与基础样式
+├─ database/
+│  ├─ init.sql                  完整初始化脚本（三张表 + 12 条活动 + 测试账号）
+│  ├─ users.sql                 仅用户表
+│  └─ member-a-activity.sql     活动表单独脚本
+├─ docs/
+│  ├─ api.md                    接口文档（前后端契约）
+│  └─ prototype/                登录 / 注册 / 个人中心 HTML 原型
+├─ start-dev.ps1                一键启动后端 + 前端并打开浏览器
+└─ README.md
+```
+
+### 前端页面
+
+| 路径 | 页面 | 是否需要登录 |
+|---|---|---|
+| `/activities` | 活动列表（搜索、筛选、排序） | 否 |
+| `/activities/:id` | 活动详情（报名 / 取消报名） | 否 |
+| `/my-activities` | 我的活动 | 是 |
+| `/profile` | 个人中心（查看 / 编辑资料） | 是 |
+| `/login` | 登录 | 否 |
+| `/register` | 注册 | 否 |
+
+---
+
+## 四、环境准备
+
+1. **JDK 21**，`JAVA_HOME` 指向 JDK 目录
+2. **MySQL 8**，本地 3306 端口，服务已启动
+3. **Node.js 20+**（含 npm）
+4. **Maven**：项目自带 `mvnw`，无需单独安装
+
+> Windows 下如果 `mvnw` 报错，可在 IDEA 中直接使用内置 Maven。
+
+---
+
+## 五、数据库初始化
+
+```bash
+mysql -u root -p --default-character-set=utf8mb4 < database/init.sql
+```
+
+或在 MySQL 客户端中：
+
+```sql
+source D:/Code/campus-activity/database/init.sql;
+```
+
+脚本会创建数据库 `campus_activity`，并建立：
+
+| 表 | 说明 |
+|---|---|
+| `users` | 用户，`username` 唯一 |
+| `activities` | 活动，含时间、地点、类别、主办方 |
+| `user_activity` | 报名关系，`(user_id, activity_id)` 唯一，外键级联 |
+
+初始化后自带：
+
+- 测试账号 `tom / 123456`
+- 12 条活动（覆盖学术讲座、文体活动、志愿活动、社团活动；`upcoming` / `ongoing` / `ended` 三种状态）
+- `tom` 的 2 条报名记录
+
+> 脚本可重复执行，时间字段使用相对时间（`DATE_ADD(NOW(), ...)`），重跑后三种状态仍成立。
+
+---
+
+## 六、启动项目
+
+### 方式一：一键启动（推荐）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\Code\campus-activity\start-dev.ps1
+```
+
+会自动启动后端、前端并打开浏览器。
+
+### 方式二：分别启动
+
+**后端**
+
+```bash
+# 项目根目录
+mvnw.cmd clean package -DskipTests
+java -jar backend\target\backend-1.0.0.jar
+```
+
+或在 IDEA 中运行 `CampusActivityApplication`。
+
+**前端**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 访问地址
+
+| 服务 | 地址 |
+|---|---|
+| 前端 | http://localhost:5173 |
+| 后端 | http://localhost:8080 |
+
+前端通过 Vite proxy 把 `/api` 转发到 8080，无需处理跨域。
+
+### 默认测试账号
+
+| 用户名 | 密码 |
+|---|---|
+| tom | 123456 |
+
+---
+
+## 七、功能清单
+
+**用户模块（乙）**
+
+- 注册：用户名唯一校验、密码 BCrypt 加密、参数校验
+- 登录：密码比对、签发 JWT（默认 7 天）
+- 登录态：`Authorization: Bearer <token>`，401 自动跳登录页
+- 个人中心：查询与修改昵称、学院、邮箱、手机号、简介、头像
+- 路由守卫：未登录访问「我的活动」「个人中心」自动跳登录，登录后回到原页面
+
+**活动模块（甲）**
+
+- 列表：关键词搜索、类别 / 状态 / 学院筛选、按时间或热度排序
+- 详情：活动信息、当前状态、`joined`、`joinCount`
+- 报名 / 取消报名：JWT 识别用户、禁止重复报名、已结束活动禁止报名
+- 我的活动：按状态筛选，显示报名时间
+
+**页面体验**
+
+- 加载态、空状态、请求失败提示
+- 表单必填与格式校验（用户名长度、密码长度、邮箱、手机号）
+- 响应式布局（宽屏双栏，窄屏堆叠）
+
+---
+
+## 八、接口文档
+
+见 [`docs/api.md`](docs/api.md)，包含：
+
+- 通用约定（认证方式、统一响应、状态码、时间格式）
+- 用户模块 4 个接口
+- 活动模块 5 个接口
+- 三张表的 DDL 与字段说明
+- 前端对接约定（token 键名、拦截器示例）
+
+---
+
+## 九、自动化测试
+
+```bash
+cd backend
+mvnw.cmd test
+```
+
+当前结果：`Tests run: 13, Failures: 0, Errors: 0`
+
+测试基于 H2 内存数据库 + MockMvc，覆盖活动列表筛选、详情、报名、取消报名、未登录 401 等场景。
+
+---
+
+## 十、AI 工具使用说明
+
+本项目在开发过程中使用了 AI 编程助手，主要用于：
+
+- 需求分析与任务拆分、接口契约设计讨论
+- 数据库表结构设计与 SQL 辅助
+- 代码问题排查（编译错误、依赖冲突、跨域与编码问题）
+- 文档撰写与页面文案润色
+
+所有 AI 生成的代码均经过成员理解、修改，并通过实际运行与接口测试验证。
+
+---
+
+## 十一、常见问题
+
+| 现象 | 原因与处理 |
+|---|---|
+| `Port 8080 was already in use` | 上一次的后端进程未关闭，结束 `java.exe` 后重启 |
+| `Unknown database 'campus_activity'` | 未执行 `database/init.sql` |
+| `Access denied for user 'root'` | `application.yml` 中数据库密码与实际不符 |
+| 前端 401 | token 过期或未登录，重新登录 |
+| 页面能打开但列表为空 | 后端 8080 未启动 |
+| 中文乱码 | 数据库或连接串未使用 `utf8mb4` |
+
+---
+
+## 十二、提交说明
+
+提交前请确认：
+
+- 排除 `frontend/node_modules`、`frontend/dist`、`backend/target`、`.idea`
+- `application.yml` 中不包含真实生产密码（本地默认值仅用于课程演示）
+- 数据库脚本可在空库中顺序执行成功
+- 按本文档步骤可在一台新机器上启动项目
