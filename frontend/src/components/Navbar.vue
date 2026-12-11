@@ -7,6 +7,7 @@ const { auth, logout } = useAuth()
 const router = useRouter()
 
 function handleLogout() {
+  if (!window.confirm('确定要退出登录吗？')) return
   logout()
   router.push('/activities')
 }
