@@ -27,4 +27,4 @@ app:
 
 logging:
   level:
-    com.campus.activity.mapper: debug
+    com.campus.activity.mapper: info

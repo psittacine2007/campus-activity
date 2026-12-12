@@ -89,11 +89,11 @@ async function save() {
   try {
     const user = await updateMe({
       nickname: form.value.nickname.trim(),
-      college: form.value.college.trim() || null,
-      email: form.value.email.trim() || null,
-      phone: form.value.phone.trim() || null,
-      bio: form.value.bio.trim() || null,
-      avatar: form.value.avatar.trim() || null
+      college: form.value.college.trim(),
+      email: form.value.email.trim(),
+      phone: form.value.phone.trim(),
+      bio: form.value.bio.trim(),
+      avatar: form.value.avatar.trim()
     })
     fillForm(user)
     updateUser(user)

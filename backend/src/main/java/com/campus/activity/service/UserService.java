@@ -58,16 +58,22 @@ public class UserService {
             throw BusinessException.notFound("用户不存在");
         }
 
-        if (req.getNickname() != null) user.setNickname(req.getNickname());
-        if (req.getCollege() != null) user.setCollege(req.getCollege());
-        if (req.getEmail() != null) user.setEmail(req.getEmail());
-        if (req.getPhone() != null) user.setPhone(req.getPhone());
-        if (req.getBio() != null) user.setBio(req.getBio());
-        if (req.getAvatar() != null) user.setAvatar(req.getAvatar());
+        // 传 null 表示不修改；传空字符串表示清空该字段
+        if (req.getNickname() != null) user.setNickname(normalize(req.getNickname()));
+        if (req.getCollege() != null) user.setCollege(normalize(req.getCollege()));
+        if (req.getEmail() != null) user.setEmail(normalize(req.getEmail()));
+        if (req.getPhone() != null) user.setPhone(normalize(req.getPhone()));
+        if (req.getBio() != null) user.setBio(normalize(req.getBio()));
+        if (req.getAvatar() != null) user.setAvatar(normalize(req.getAvatar()));
 
         userMapper.updateProfile(user);
 
         user.setPassword(null);
         return user;
+    }
+    /** 去空格，空字符串转 null，便于前端用空串清空字段 */
+    private String normalize(String value) {
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

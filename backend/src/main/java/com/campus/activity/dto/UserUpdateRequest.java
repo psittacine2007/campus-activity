@@ -16,7 +16,7 @@ public class UserUpdateRequest {
     @Size(max = 100, message = "邮箱最多 100 个字符")
     private String email;
 
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
+    @Pattern(regexp = "^$|^1[3-9]\\d{9}$", message = "手机号格式不正确")
     private String phone;
 
     @Size(max = 255, message = "个人简介最多 255 个字符")

@@ -214,7 +214,7 @@ Authorization: Bearer <token>
 Content-Type: application/json
 ```
 
-**请求体**（全部可选，只覆盖传了值的字段）
+**请求体**（全部可选；不传表示不修改，传空字符串表示清空该字段）
 
 | 字段 | 类型 | 校验 |
 |---|---|---|
