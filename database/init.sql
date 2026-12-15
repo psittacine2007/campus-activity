@@ -91,8 +91,8 @@ CREATE TABLE IF NOT EXISTS user_activity (
 INSERT INTO activities
 (id, title, category, college, image, location, start_time, end_time, description, organizer)
 VALUES
-(1, '人工智能前沿：从大模型到校园应用', '学术讲座', '计算机学院', '/images/activities/lecture-ai.svg', '图书馆一楼报告厅', DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 7 DAY), INTERVAL 2 HOUR), '围绕大模型的基本原理、校园场景应用与可信使用展开，设置现场提问和案例讨论环节。适合对人工智能感兴趣的同学参加。', '计算机学院人工智能协会'),
-(2, '国产芯片与嵌入式系统入门分享', '学术讲座', '电子信息学院', '/images/activities/lecture-chip.svg', '工科楼 A203', DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 14 DAY), INTERVAL 2 HOUR), '从芯片结构、嵌入式开发流程到实际项目经验进行介绍，帮助初学者建立软硬件协同的基础认识。', '电子信息学院'),
+(1, '人工智能前沿：从大模型到校园应用', '学术讲座', '计算机学院', '/images/activities/lecture-ai.jpg', '图书馆一楼报告厅', DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 7 DAY), INTERVAL 2 HOUR), '围绕大模型的基本原理、校园场景应用与可信使用展开，设置现场提问和案例讨论环节。适合对人工智能感兴趣的同学参加。', '计算机学院人工智能协会'),
+(2, '国产芯片与嵌入式系统入门分享', '学术讲座', '电子信息学院', '/images/activities/lecture-chip.jpg', '工科楼 A203', DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 14 DAY), INTERVAL 2 HOUR), '从芯片结构、嵌入式开发流程到实际项目经验进行介绍，帮助初学者建立软硬件协同的基础认识。', '电子信息学院'),
 (3, '往届学长软件工程就业经验分享', '学术讲座', '软件学院', '/images/activities/lecture-career.svg', '线上会议', DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_ADD(DATE_SUB(NOW(), INTERVAL 30 DAY), INTERVAL 2 HOUR), '邀请往届学生分享课程学习、项目积累、实习准备与求职选择。该活动已结束，用于验证结束状态。', '就业指导中心'),
 (4, '校园夜跑：一起完成三公里', '文体活动', '体育学院', '/images/activities/sports-run.svg', '西区田径场集合', DATE_ADD(NOW(), INTERVAL 2 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 2 DAY), INTERVAL 2 HOUR), '志愿者带领热身和分组夜跑，提供不同配速小组。请穿着运动鞋并自备饮用水。', '校园跑团'),
 (5, '校园篮球友谊赛', '文体活动', '体育学院', '/images/activities/sports-basketball.svg', '东区体育馆', DATE_SUB(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 2 HOUR), '以学院为单位开展友好交流赛，现场观众可报名观赛。请提前二十分钟入场并遵守场馆安排。', '校篮球协会'),
