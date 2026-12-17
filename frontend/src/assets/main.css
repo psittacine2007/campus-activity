@@ -28,11 +28,33 @@
   --color-error-bg: var(--primitive-error-bg);
 
   /* 第三层：组件变量 */
-  --button-primary-bg: var(--color-accent);
-  --button-primary-text: var(--color-brand);
-  --card-border: 1px solid var(--color-border-strong);
+  --button-primary-bg: var(--color-brand);
+  --button-primary-text: var(--color-surface);
+  --card-border: 1px solid var(--color-border);
   --content-max: 1280px;
   --focus-ring: 3px solid var(--primitive-blue);
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 字号 */
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-base: 16px;
+  --font-lg: 20px;
+  --font-xl: 26px;
+
+  /* 圆角与阴影 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, .08);
 }
 
 * {
@@ -151,7 +173,8 @@ select:focus-visible {
   top: 0;
   z-index: 20;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .navbar {
@@ -183,7 +206,7 @@ select:focus-visible {
   align-items: center;
   padding: 8px 18px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   transition: background-color 220ms ease-out, color 220ms ease-out, border-color 220ms ease-out;
 }
 
@@ -253,7 +276,7 @@ select:focus-visible {
 .detail-heading h1 {
   margin-bottom: 0;
   color: var(--color-brand);
-  font-size: clamp(42px, 6vw, 76px);
+  font-size: clamp(36px, 4.6vw, 56px);
   font-weight: 800;
 }
 
@@ -377,12 +400,17 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   border: var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface);
-  transition: background-color 220ms ease-out;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 220ms ease-out, box-shadow 220ms ease-out, transform 220ms ease-out;
 }
 
 .activity-card:hover {
   background: var(--primitive-gray-50);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .card-image-link {
@@ -392,9 +420,9 @@ select:focus-visible {
 
 .card-image {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-bottom: 1px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-border);
   transition: opacity 220ms ease-out;
 }
 
@@ -406,15 +434,15 @@ select:focus-visible {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: var(--space-5);
 }
 
 .card-labels {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .category-label,
@@ -456,10 +484,10 @@ select:focus-visible {
 }
 
 .card-title {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-4);
   color: var(--color-brand);
-  font-size: 23px;
-  font-weight: 750;
+  font-size: var(--font-lg);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -471,10 +499,10 @@ select:focus-visible {
 
 .card-meta {
   display: grid;
-  gap: 9px;
-  margin-bottom: 22px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--font-sm);
 }
 
 .card-meta span {
@@ -520,9 +548,9 @@ select:focus-visible {
   gap: 8px;
   padding: 10px 22px;
   border: 1px solid var(--color-brand);
-  border-radius: 0;
-  font-weight: 800;
-  transition: background-color 220ms ease-out, color 220ms ease-out;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition: background-color 220ms ease-out, color 220ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
 }
 
 .button-primary {
@@ -531,7 +559,7 @@ select:focus-visible {
 }
 
 .button-primary:hover:not(:disabled) {
-  background: var(--color-accent-strong);
+  background: color-mix(in oklab, var(--color-brand) 82%, var(--primitive-blue));
 }
 
 .button-outline {
@@ -559,7 +587,7 @@ select:focus-visible {
 .activity-card.featured .card-image {
   height: 100%;
   aspect-ratio: auto;
-  border-right: 1px solid var(--color-brand);
+  border-right: 1px solid var(--color-border);
   border-bottom: 0;
 }
 
@@ -571,6 +599,7 @@ select:focus-visible {
 .error-state {
   padding: 56px 24px;
   border: var(--card-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: center;
 }
@@ -601,6 +630,8 @@ select:focus-visible {
 .skeleton-card {
   padding-bottom: 20px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface);
 }
 
@@ -610,7 +641,7 @@ select:focus-visible {
 }
 
 .skeleton-image {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   margin-bottom: 18px;
 }
 
@@ -668,7 +699,10 @@ select:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   border: var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .detail-image {
@@ -676,7 +710,7 @@ select:focus-visible {
   height: 100%;
   min-height: 420px;
   object-fit: cover;
-  border-right: 1px solid var(--color-brand);
+  border-right: 1px solid var(--color-border);
 }
 
 .detail-info {
@@ -820,7 +854,9 @@ select:focus-visible {
   margin-block: 64px 80px;
   padding: 32px;
   border: var(--card-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .login-notice {
@@ -909,7 +945,7 @@ select:focus-visible {
 }
 
 .site-footer {
-  border-top: 1px solid var(--color-brand);
+  border-top: 0;
   background: var(--color-brand);
   color: var(--color-surface);
 }
@@ -1079,9 +1115,13 @@ select:focus-visible {
   }
 
   .login-card {
-    margin-block: 36px 56px;
-    padding: 22px;
-  }
+  margin-block: 64px 80px;
+  padding: 32px;
+  border: var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
 
   .login-notice {
     margin: -22px -22px 28px;
