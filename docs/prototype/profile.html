@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人中心 · 校园活动平台（原型）</title>
+<style>
+  :root {
+    --primary: #2f6fed;
+    --primary-dark: #1f56c9;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --icon: #9ca3af;
+    --bg-soft: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #eef3ff 0%, #f7f9fc 50%, #eef7f3 100%);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: var(--text);
+  }
+  .page { width: 100%; max-width: 640px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, .08);
+    overflow: hidden;
+  }
+
+  /* 顶部信息区 */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 28px 28px 22px;
+    background: linear-gradient(135deg, #eef3ff, #f4f9ff);
+    border-bottom: 1px solid var(--border);
+  }
+  .avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 14px rgba(47, 111, 237, .18);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+    flex: 0 0 auto;
+  }
+  .avatar svg { width: 34px; height: 34px; }
+  .hero-info h2 { margin: 0 0 4px; font-size: 20px; }
+  .hero-info p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* 表单区 */
+  .body { padding: 24px 28px 28px; }
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 7px;
+  }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .input-wrap.readonly { background: var(--bg-soft); }
+  .input-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47, 111, 237, .12);
+  }
+  .input-wrap.error { border-color: var(--danger); }
+  .input-wrap input, .input-wrap textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    height: 100%;
+  }
+  .input-wrap textarea { padding: 12px 14px; resize: none; height: 96px; }
+  .input-wrap input:disabled, .input-wrap textarea:disabled {
+    color: #4b5563;
+    cursor: default;
+    -webkit-text-fill-color: #4b5563;
+  }
+
+  .error-tip {
+    min-height: 18px;
+    color: var(--danger);
+    font-size: 13px;
+    margin: 10px 0 0;
+    display: none;
+  }
+  .error-tip.show { display: block; }
+
+  /* 底部按钮 */
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .btn {
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .15s;
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
+  .btn-ghost {
+    background: #fff;
+    border-color: var(--border);
+    color: #4b5563;
+  }
+  .btn-ghost:hover { border-color: #cbd5e1; background: #f9fafb; }
+  .btn-danger {
+    background: #fff;
+    border-color: #fecaca;
+    color: var(--danger);
+    margin-left: auto;
+  }
+  .btn-danger:hover { background: #fef2f2; }
+
+  .toast {
+    position: fixed;
+    left: 50%; top: 24px;
+    transform: translateX(-50%) translateY(-20px);
+    background: #111827; color: #fff;
+    padding: 10px 18px; border-radius: 8px;
+    font-size: 14px; opacity: 0;
+    transition: all .25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="card">
+    <!-- 顶部信息 -->
+    <div class="hero">
+      <div class="avatar">
+        <!-- 用户图标 -->
+        <svg viewBox="0 0 1024 1024" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+          <path d="M722.995 541.05c83.58-43.31 140.734-130.544 140.734-231.177 0-143.755-116.537-260.28-260.28-260.28-143.75 0-260.286 116.53-260.286 260.28 0 99.425 55.772 185.8 137.718 229.632-174.065 52.06-303.135 214.753-298.814 399.728 0 36.46 49.29 31.447 49.29 1.808 0-204.831 166.052-370.883 370.888-370.883 204.83 0 370.883 166.057 370.883 370.883 0 24.852 43.269 21.1 43.269-1.808 4.08-183.219-122.122-344.448-293.402-398.182zM599.24 522.06c-5.028 0-10.015 0.206-15.007 0.39-108.754-9.15-194.181-100.26-194.181-211.38 0-117.191 95.001-212.187 212.193-212.187 117.192 0 217.487 95.001 217.487 212.188 0 111.641-91.033 203.08-200.975 211.497a411.674 411.674 0 0 0-19.517-0.507zM336.43 552.05c0.338 0 0.67 0.025 1.004 0.025 30.56 0 31.221-49.643-1.004-49.643-0.824 0-1.638-0.046-2.463-0.057l-0.046-0.937c-4.29 0-8.53 0.18-12.764 0.343-91.105-7.214-167.004-78.284-167.004-170.741 0-97.587 84.536-176.691 182.277-176.691 32.277 0 23.772-41.048-9.595-41.048-119.9 0-217.093 97.04-217.093 216.735 0 79.55 47.631 151.383 114.76 190.659C91.397 569.42 3.676 704.722 7.168 854.103c0 30.372 46.403 26.189 46.403 1.505 0-170.562 112.015-303.534 282.86-303.534v-0.025z"/>
+        </svg>
+      </div>
+      <div class="hero-info">
+        <h2 id="heroName">汤姆猫</h2>
+        <p id="heroSub">软件工程 · tom</p>
+      </div>
+    </div>
+
+    <!-- 资料表单 -->
+    <div class="body">
+      <p class="section-title">个人资料</p>
+
+      <form id="profileForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="nickname">昵称</label>
+            <div class="input-wrap readonly">
+              <input id="nickname" type="text" value="汤姆猫" disabled>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="college">学院</label>
+            <div class="input-wrap readonly">
+              <input id="college" type="text" value="软件工程" disabled>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">邮箱</label>
+            <div class="input-wrap readonly">
+              <input id="email" type="email" value="tom@example.com" disabled>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="phone">手机号</label>
+            <div class="input-wrap readonly">
+              <input id="phone" type="tel" value="13800138000" disabled>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="bio">个人简介</label>
+            <div class="input-wrap readonly" style="height:auto">
+              <textarea id="bio" disabled>华东师大软件工程，喜欢参加校园活动。</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-tip" id="errorTip"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="editBtn">
+            <svg viewBox="0 0 1024 1024" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+              <path d="M300.8 723.2c0 12.8 0 19.2 6.4 25.6 6.4 6.4 12.8 6.4 19.2 6.4h6.4l172.8-44.8 448-448c19.2-19.2 32-51.2 0-83.2l-64-64c-32-32-64-32-96 6.4l-448 435.2-44.8 166.4zM825.6 160c6.4-6.4 19.2-6.4 25.6 0l44.8 44.8c6.4 6.4 6.4 19.2 0 25.6l-44.8 44.8-70.4-70.4 44.8-44.8zM736 249.6l70.4 70.4-313.6 313.6-70.4-70.4L736 249.6zM384 608l64 64-83.2 19.2L384 608z m544-204.8c-25.6 0-38.4 12.8-38.4 25.6v409.6c0 19.2-19.2 38.4-38.4 38.4H166.4c-19.2 0-38.4-19.2-38.4-38.4V179.2c0-19.2 19.2-38.4 38.4-38.4h448c12.8 0 25.6-12.8 25.6-32s-12.8-32-32-32H160c-51.2 0-96 44.8-96 96v678.4c0 51.2 44.8 96 96 96h704c51.2 0 96-44.8 96-96v-416c0-19.2-12.8-32-32-32z"/>
+            </svg>
+            <span id="editBtnText">编辑资料</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="cancelBtn" style="display:none">取消</button>
+
+          <button type="button" class="btn btn-danger" id="logoutBtn">
+            <svg viewBox="0 0 1024 1024" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+              <path d="M1024 445.44 828.414771 625.665331l0-116.73472L506.88 508.930611l0-126.98112 321.53472 0 0-116.73472L1024 445.44zM690.174771 41.985331 100.34944 41.985331l314.37056 133.12 0 630.78528 275.45472 0L690.17472 551.93472l46.08 0 0 296.96L414.72 848.89472 414.72 1024 0 848.894771 0 0l736.25472 0 0 339.97056-46.08 0L690.17472 41.98528 690.174771 41.985331zM690.174771 41.985331"/>
+            </svg>
+            退出登录
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const form = document.getElementById('profileForm');
+  const editBtn = document.getElementById('editBtn');
+  const editBtnText = document.getElementById('editBtnText');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const errorTip = document.getElementById('errorTip');
+  const toast = document.getElementById('toast');
+
+  const fields = ['nickname', 'college', 'email', 'phone', 'bio'].map(id => document.getElementById(id));
+  let editing = false;
+  let snapshot = {};
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  function showError(msg) {
+    errorTip.textContent = msg;
+    errorTip.classList.add('show');
+  }
+  function clearError() {
+    errorTip.textContent = '';
+    errorTip.classList.remove('show');
+  }
+
+  function setEditing(on) {
+    editing = on;
+    fields.forEach(el => {
+      el.disabled = !on;
+      el.closest('.input-wrap').classList.toggle('readonly', !on);
+    });
+    editBtnText.textContent = on ? '保存' : '编辑资料';
+    cancelBtn.style.display = on ? 'inline-flex' : 'none';
+    clearError();
+  }
+
+  // 点击编辑 / 保存
+  editBtn.addEventListener('click', async () => {
+    if (!editing) {
+      snapshot = Object.fromEntries(fields.map(el => [el.id, el.value]));
+      setEditing(true);
+      fields[0].focus();
+      return;
+    }
+
+    // 保存：校验
+    clearError();
+    const nickname = document.getElementById('nickname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!nickname) return showError('昵称不能为空');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('邮箱格式不正确');
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) return showError('手机号格式不正确');
+
+    editBtn.disabled = true;
+    editBtnText.textContent = '保存中...';
+    await new Promise(r => setTimeout(r, 700));   // 模拟 PUT /api/users/me
+
+    document.getElementById('heroName').textContent = nickname;
+    setEditing(false);
+    editBtn.disabled = false;
+    showToast('资料已保存');
+  });
+
+  // 取消：恢复原值
+  cancelBtn.addEventListener('click', () => {
+    fields.forEach(el => { el.value = snapshot[el.id]; });
+    setEditing(false);
+  });
+
+  // 退出
+  logoutBtn.addEventListener('click', () => {
+    if (!confirm('确定要退出登录吗？')) return;
+    showToast('已退出登录');
+    setTimeout(() => { window.location.href = 'login.html'; }, 800);
+  });
+</script>
+</body>
+</html>
