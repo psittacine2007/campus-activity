@@ -60,7 +60,7 @@ async function handleLogin() {
       <!-- 左侧品牌区 -->
       <aside class="auth-brand">
         <p class="brand-kicker">CAMPUS ACTIVITY</p>
-        <h1 class="brand-title">发现<br />校园里<br />值得去的事</h1>
+        <h1 class="brand-title">发现<br />校园里<br /><span class="brand-title-mark">值得去的事</span></h1>
         <p class="brand-desc">浏览活动、在线报名、管理你的个人计划</p>
 
         <ul class="brand-stats">
@@ -191,10 +191,15 @@ async function handleLogin() {
 
 .brand-title {
   margin: 0 0 18px;
-  color: var(--color-accent);
+  color: #fff;
   font-size: clamp(30px, 3.4vw, 44px);
   line-height: 1.12;
   letter-spacing: -0.04em;
+}
+
+.brand-title-mark {
+  border-bottom: 4px solid var(--color-accent);
+  padding-bottom: 2px;
 }
 
 .brand-desc {
@@ -216,10 +221,12 @@ async function handleLogin() {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding-top: 10px;
+  border-top: 2px solid color-mix(in oklab, var(--color-accent) 60%, transparent);
 }
 
 .brand-stats strong {
-  color: var(--color-accent);
+  color: #fff;
   font-size: 28px;
   line-height: 1;
 }
@@ -236,6 +243,7 @@ async function handleLogin() {
   bottom: -40px;
   width: 220px;
   height: 220px;
+  opacity: 0.5;
   pointer-events: none;
 }
 
@@ -343,18 +351,43 @@ async function handleLogin() {
 .demo-chip {
   width: 100%;
   margin: 4px 0 6px;
-  padding: 9px 12px;
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-accent);
-  color: var(--color-brand);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-accent) 10%, white);
+  color: var(--color-text-muted);
   font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.demo-chip-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-strong);
+}
+
+.demo-chip-text strong {
+  color: var(--color-brand);
+}
+
+.demo-chip-action {
+  margin-left: auto;
+  color: var(--color-brand);
+  font-size: 12px;
   font-weight: 700;
-  text-align: center;
-  transition: transform 120ms ease-out;
+  white-space: nowrap;
 }
 
 .demo-chip:hover:not(:disabled) {
-  transform: translateY(-1px);
+  border-color: var(--color-brand);
+  background: color-mix(in oklab, var(--color-accent) 18%, white);
 }
 
 /* 错误提示 */
@@ -437,9 +470,14 @@ async function handleLogin() {
   }
 
   .brand-deco {
-    width: 150px;
-    height: 150px;
-  }
+  position: absolute;
+  right: -40px;
+  bottom: -40px;
+  width: 220px;
+  height: 220px;
+  opacity: 0.5;
+  pointer-events: none;
+}
 }
 /* 隐藏 Edge/IE 自带的密码显示按钮，避免与页面眼睛图标重复 */
 .input-shell input::-ms-reveal,

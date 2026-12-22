@@ -413,8 +413,8 @@ function handleLogout() {
   top: -30px;
   width: 140px;
   height: 140px;
+  opacity: 0.5;
   pointer-events: none;
-  opacity: 0.9;
 }
 
 .block {

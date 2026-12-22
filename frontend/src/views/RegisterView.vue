@@ -65,7 +65,7 @@ async function handleRegister() {
       <!-- 左侧品牌区 -->
       <aside class="auth-brand">
         <p class="brand-kicker">JOIN THE CAMPUS</p>
-        <h1 class="brand-title">创建账号<br />开始你的<br />校园计划</h1>
+        <h1 class="brand-title">创建账号<br />开始你的<br /><span class="brand-title-mark">校园计划</span></h1>
         <p class="brand-desc">注册后可以报名活动、查看「我的活动」、维护个人资料</p>
 
         <ul class="brand-list">
@@ -241,10 +241,15 @@ async function handleRegister() {
 
 .brand-title {
   margin: 0 0 18px;
-  color: var(--color-accent);
+  color: #fff;
   font-size: clamp(28px, 3.2vw, 42px);
   line-height: 1.12;
   letter-spacing: -0.04em;
+}
+
+.brand-title-mark {
+  border-bottom: 4px solid var(--color-accent);
+  padding-bottom: 2px;
 }
 
 .brand-desc {
@@ -286,6 +291,7 @@ async function handleRegister() {
   bottom: -40px;
   width: 200px;
   height: 200px;
+  opacity: 0.5;
   pointer-events: none;
 }
 
@@ -475,9 +481,14 @@ async function handleRegister() {
   }
 
   .brand-deco {
-    width: 150px;
-    height: 150px;
-  }
+  position: absolute;
+  left: -40px;
+  bottom: -40px;
+  width: 200px;
+  height: 200px;
+  opacity: 0.5;
+  pointer-events: none;
+}
 }
 /* 隐藏 Edge/IE 自带的密码显示按钮，避免与页面眼睛图标重复 */
 .input-shell input::-ms-reveal,
