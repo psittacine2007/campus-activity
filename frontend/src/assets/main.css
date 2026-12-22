@@ -390,6 +390,7 @@ select:focus-visible {
 }
 
 .result-toolbar {
+  margin-top: 8px;
   min-height: 72px;
   display: flex;
   align-items: center;

@@ -107,14 +107,19 @@ watch(() => auth.token, () => {
 
 <template>
   <div class="container page-container">
-    <section class="listing-hero">
-      <div>
-        <p class="section-kicker">CAMPUS EVENTS</p>
-        <h1>发现下一场<br />值得参加的活动</h1>
+        <section class="listing-hero">
+      <div class="hero-copy">
+        <p class="section-kicker"><span class="kicker-mark" aria-hidden="true"></span>CAMPUS EVENTS</p>
+        <h1>发现下一场<br /><span class="title-mark">值得参加</span>的活动</h1>
       </div>
-      <p class="hero-description">
-        讲座、比赛、志愿服务与社团体验集中在这里。按自己的时间和兴趣筛选，把想去的活动加入个人计划。
-      </p>
+      <div class="hero-aside">
+        <p class="hero-side-label">ABOUT</p>
+        <p class="hero-description">
+          讲座、比赛、志愿服务与社团体验集中在这里。按自己的时间和兴趣筛选，把想去的活动加入个人计划。
+        </p>
+      </div>
+      <span class="hero-deco hero-deco-a" aria-hidden="true"></span>
+      <span class="hero-deco hero-deco-b" aria-hidden="true"></span>
     </section>
 
     <section class="search-section" aria-label="搜索活动">
@@ -197,8 +202,80 @@ watch(() => auth.token, () => {
 </template>
 
 <style scoped>
+
+.listing-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-copy,
+.hero-aside {
+  position: relative;
+  z-index: 1;
+}
+
+.kicker-mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--color-accent);
+  vertical-align: 1px;
+}
+
+.title-mark {
+  padding: 0 4px;
+  background: linear-gradient(transparent 58%, var(--color-accent) 58%);
+}
+
+.hero-aside {
+  align-self: end;
+  padding-left: 16px;
+  border-left: 3px solid var(--color-accent);
+}
+
+.hero-side-label {
+  margin: 0 0 8px;
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.hero-aside .hero-description {
+  margin-bottom: 0;
+}
+
+.hero-deco {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-deco-a {
+  top: -10px;
+  right: 34%;
+  width: 80px;
+  height: 80px;
+  border: 2px solid var(--color-accent-strong);
+  border-radius: var(--radius-sm);
+  transform: rotate(8deg);
+  opacity: 0.8;
+}
+
+.hero-deco-b {
+  top: 58px;
+  right: 29%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-info);
+  opacity: 0.75;
+}
+
 .personal-section {
-  margin-bottom: 32px;
+  margin-top: 36px;
+  margin-bottom: 40px;
 }
 
 .personal-heading {
@@ -217,5 +294,16 @@ watch(() => auth.token, () => {
   margin: 0;
   color: var(--color-brand);
   font-size: 26px;
+}
+
+@media (max-width: 720px) {
+  .hero-deco {
+    display: none;
+  }
+
+  .hero-aside {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 </style>
