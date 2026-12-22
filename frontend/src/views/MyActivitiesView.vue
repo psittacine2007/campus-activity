@@ -1,9 +1,11 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { CalendarDays, List as ListIcon } from 'lucide-vue-next'
 import { cancelActivity, getMyActivities } from '../api/activity.js'
 import { STATUS_OPTIONS } from '../utils/activity.js'
 import ActivityCard from '../components/ActivityCard.vue'
+import ActivityCalendar from '../components/ActivityCalendar.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingState from '../components/LoadingState.vue'
 
@@ -14,6 +16,7 @@ const loading = ref(true)
 const errorMessage = ref('')
 const actionMessage = ref('')
 const cancellingId = ref(null)
+const viewMode = ref('list')
 
 async function loadMyActivities() {
   loading.value = true
@@ -63,17 +66,38 @@ watch(selectedStatus, loadMyActivities)
       <p>这里只显示当前账号已报名的活动。取消参加后，列表与活动详情会同步更新。</p>
     </section>
 
-    <div class="status-tabs" role="group" aria-label="按活动状态筛选">
-      <button
-        v-for="item in STATUS_OPTIONS"
-        :key="item.value"
-        type="button"
-        :class="{ active: selectedStatus === item.value }"
-        :aria-pressed="selectedStatus === item.value"
-        @click="selectedStatus = item.value"
-      >
-        {{ item.label }}
-      </button>
+    <div class="activities-toolbar">
+      <div class="status-tabs" role="group" aria-label="按活动状态筛选">
+        <button
+          v-for="item in STATUS_OPTIONS"
+          :key="item.value"
+          type="button"
+          :class="{ active: selectedStatus === item.value }"
+          :aria-pressed="selectedStatus === item.value"
+          @click="selectedStatus = item.value"
+        >
+          {{ item.label }}
+        </button>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="我的活动视图切换">
+        <button
+          type="button"
+          :class="{ active: viewMode === 'list' }"
+          :aria-pressed="viewMode === 'list'"
+          @click="viewMode = 'list'"
+        >
+          <ListIcon :size="16" aria-hidden="true" />列表
+        </button>
+        <button
+          type="button"
+          :class="{ active: viewMode === 'calendar' }"
+          :aria-pressed="viewMode === 'calendar'"
+          @click="viewMode = 'calendar'"
+        >
+          <CalendarDays :size="16" aria-hidden="true" />月历
+        </button>
+      </div>
     </div>
 
     <p v-if="actionMessage" class="success-message page-message" role="status">{{ actionMessage }}</p>
@@ -89,6 +113,11 @@ watch(selectedStatus, loadMyActivities)
       @action="selectedStatus ? (selectedStatus = '') : goBrowse()"
     />
 
+    <ActivityCalendar
+      v-else-if="viewMode === 'calendar'"
+      :activities="activities"
+    />
+
     <section v-else class="activity-grid my-activity-grid" aria-label="我参加的活动">
       <ActivityCard
         v-for="activity in activities"
@@ -101,3 +130,45 @@ watch(selectedStatus, loadMyActivities)
     </section>
   </div>
 </template>
+
+<style scoped>
+.activities-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.activities-toolbar .status-tabs {
+  margin-bottom: 0;
+}
+
+.view-switch {
+  display: flex;
+  gap: 0;
+}
+
+.view-switch button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-brand);
+  background: transparent;
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.view-switch button + button {
+  border-left: 0;
+}
+
+.view-switch button:hover,
+.view-switch button.active {
+  background: var(--color-brand);
+  color: var(--color-surface);
+}
+</style>

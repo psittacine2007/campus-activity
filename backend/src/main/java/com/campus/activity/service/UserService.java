@@ -75,6 +75,9 @@ public class UserService {
     }
     /** 去空格，空字符串转 null，便于前端用空串清空字段 */
     private String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }

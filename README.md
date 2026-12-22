@@ -3,7 +3,7 @@
 > JavaEE 课程大项目 · 选题 A · 两人小组
 > 前端 Vue 3 + Vite · 后端 Spring Boot 4 + MyBatis · 数据库 MySQL 8
 
-一个面向校园活动的浏览与报名平台：学生可以浏览、搜索、筛选校园活动，报名或取消报名，查看「我的活动」，并维护个人资料。
+一个面向校园活动的浏览与报名平台：学生可以浏览、搜索、筛选校园活动，报名或取消报名，查看「我的活动」，维护个人资料，并使用最近浏览、月历视图、个性化推荐和报名冲突提醒等扩展功能。
 
 技术链路：
 
@@ -17,10 +17,10 @@ Vue 3 (5173) ──HTTP/JSON──> Spring Boot (8080) ──MyBatis──> MySQ
 
 | 成员 | 负责内容 |
 |---|---|
-| 甲 | 前端公共框架（Vue 工程、路由、Axios 封装、全局样式、导航栏）；活动模块三个页面（列表 / 详情 / 我的活动）；活动与报名的后端接口；`activities`、`user_activity` 表及测试数据；13 项后端自动化测试 |
-| 乙 | 后端公共框架整合（统一响应、全局异常、跨域）；用户模块（注册、登录、JWT、个人中心接口）；`users` 表；注册 / 登录 / 个人中心三个页面；数据库脚本整合；接口文档与本文档 |
+| 甲 | 前端公共框架（Vue 工程、路由、Axios 封装、全局样式、导航栏）；活动模块三个页面（列表 / 详情 / 我的活动）；活动与报名的后端接口；`activities`、`user_activity` 表及测试数据；13 项活动接口自动化测试 |
+| 乙 | 后端公共框架整合（统一响应、全局异常、跨域）；用户模块（注册、登录、JWT、个人中心接口）；`users` 表；注册 / 登录 / 个人中心三个页面；数据库脚本整合；接口文档与本文档；7 项用户接口自动化测试 |
 
-共同完成：接口契约、联调测试、PPT 与课堂演示。
+共同完成：接口契约、联调测试、PPT 与课堂演示，以及最近浏览、月历视图、规则推荐、报名冲突提醒等扩展功能。
 
 ---
 
@@ -60,14 +60,15 @@ campus-activity/
 │  │  ├─ application.yml
 │  │  ├─ application-example.yml
 │  │  └─ mapper/ActivityMapper.xml
-│  └─ src/test/                 13 项接口自动化测试（H2 内存库）
+│  └─ src/test/                 20 项接口自动化测试（活动 13 + 用户 7，H2 内存库）
 ├─ frontend/                     Vue 3 前端
 │  └─ src/
 │     ├─ api/                   request.js（Axios 封装）、auth.js、activity.js
-│     ├─ components/            Navbar、ActivityCard、SearchBar、FilterBar、EmptyState、LoadingState
+│     ├─ components/            Navbar、ActivityCard、ActivityRail、ActivityCalendar、SearchBar、FilterBar、EmptyState、LoadingState
 │     ├─ router/index.js        路由与登录守卫
 │     ├─ stores/auth.js         token / user 状态
 │     ├─ views/                 6 个页面（见下）
+│     ├─ utils/                 activity.js、recentlyViewed.js、recommendation.js
 │     └─ assets/main.css        全局设计变量与基础样式
 ├─ database/
 │  ├─ init.sql                  完整初始化脚本（三张表 + 12 条活动 + 测试账号）
@@ -84,10 +85,10 @@ campus-activity/
 
 | 路径 | 页面 | 是否需要登录 |
 |---|---|---|
-| `/activities` | 活动列表（搜索、筛选、排序） | 否 |
+| `/activities` | 活动列表（搜索、筛选、排序、最近浏览、推荐） | 否 |
 | `/activities/:id` | 活动详情（报名 / 取消报名） | 否 |
-| `/my-activities` | 我的活动 | 是 |
-| `/profile` | 个人中心（查看 / 编辑资料） | 是 |
+| `/my-activities` | 我的活动（列表 / 月历） | 是 |
+| `/profile` | 个人中心（查看 / 编辑资料、头像） | 是 |
 | `/login` | 登录 | 否 |
 | `/register` | 注册 | 否 |
 
@@ -113,7 +114,7 @@ mysql -u root -p --default-character-set=utf8mb4 < database/init.sql
 或在 MySQL 客户端中：
 
 ```sql
-source D:/Code/campus-activity/database/init.sql;
+source <项目目录>/database/init.sql;
 ```
 
 脚本会创建数据库 `campus_activity`，并建立：
@@ -130,7 +131,9 @@ source D:/Code/campus-activity/database/init.sql;
 - 12 条活动（覆盖学术讲座、文体活动、志愿活动、社团活动；`upcoming` / `ongoing` / `ended` 三种状态）
 - `tom` 的 2 条报名记录
 
-> 脚本可重复执行，时间字段使用相对时间（`DATE_ADD(NOW(), ...)`），重跑后三种状态仍成立。
+> 脚本可重复执行，时间字段使用相对时间（`DATE_ADD(NOW(), ...)`），重跑后三种状态仍成立。**演示前建议重新执行一次**，并在输出中确认 `upcoming_count`、`ongoing_count`、`ended_count` 均大于 0。
+
+后端默认连接 `localhost:3306/campus_activity`，数据库账号和密码在 `backend/src/main/resources/application.yml` 中配置；也可以通过环境变量 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`JWT_SECRET` 覆盖，`application-example.yml` 是示例配置。
 
 ---
 
@@ -139,26 +142,26 @@ source D:/Code/campus-activity/database/init.sql;
 ### 方式一：一键启动（推荐）
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\Code\campus-activity\start-dev.ps1
+powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
 ```
 
-会自动启动后端、前端并打开浏览器。
+脚本会读取 `JAVA_HOME` 或 PATH 中的 Java、PATH 中的 npm，自动启动后端、前端并打开浏览器。若尚未生成后端 jar，请先执行方式二中的 `mvnw.cmd clean package -DskipTests`。
 
 ### 方式二：分别启动
 
 **后端**
 
-```bash
+```powershell
 # 项目根目录
-mvnw.cmd clean package -DskipTests
-java -jar backend\target\backend-1.0.0.jar
+.\mvnw.cmd clean package -DskipTests
+java -jar .\backend\target\backend-1.0.0.jar
 ```
 
 或在 IDEA 中运行 `CampusActivityApplication`。
 
 **前端**
 
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
@@ -186,6 +189,7 @@ npm run dev
 **用户模块（乙）**
 
 - 注册：用户名唯一校验、密码 BCrypt 加密、参数校验
+- 注册资料：支持保存邮箱、手机号，并可立即登录使用
 - 登录：密码比对、签发 JWT（默认 7 天）
 - 登录态：`Authorization: Bearer <token>`，401 自动跳登录页
 - 个人中心：查询与修改昵称、学院、邮箱、手机号、简介、头像
@@ -196,12 +200,20 @@ npm run dev
 - 列表：关键词搜索、类别 / 状态 / 学院筛选、按时间或热度排序
 - 详情：活动信息、当前状态、`joined`、`joinCount`
 - 报名 / 取消报名：JWT 识别用户、禁止重复报名、已结束活动禁止报名
-- 我的活动：按状态筛选，显示报名时间
+- 我的活动：按状态筛选、列表 / 月历切换、显示报名时间
+
+**扩展功能（共同）**
+
+- 最近浏览：进入详情页自动记录，活动列表页展示最近 6 条并可清空
+- 活动月历：在「我的活动」中按日期查看活动分布，支持切换月份、回到今天和点击日期查看当天活动
+- 个性化推荐：根据已报名活动的类别与学院、最近浏览类别和报名热度生成「猜你喜欢 / 近期热门」
+- 报名冲突提醒：报名前检查已参加活动，发现时间重叠时先确认再继续
 
 **页面体验**
 
 - 加载态、空状态、请求失败提示
 - 表单必填与格式校验（用户名长度、密码长度、邮箱、手机号）
+- 头像地址编辑与预览
 - 响应式布局（宽屏双栏，窄屏堆叠）
 
 ---
@@ -215,19 +227,20 @@ npm run dev
 - 活动模块 5 个接口
 - 三张表的 DDL 与字段说明
 - 前端对接约定（token 键名、拦截器示例）
+- 扩展功能说明
 
 ---
 
 ## 九、自动化测试
 
-```bash
-cd backend
-mvnw.cmd test
+```powershell
+# 项目根目录
+.\mvnw.cmd test
 ```
 
-当前结果：`Tests run: 13, Failures: 0, Errors: 0`
+当前结果：`Tests run: 20, Failures: 0, Errors: 0`
 
-测试基于 H2 内存数据库 + MockMvc，覆盖活动列表筛选、详情、报名、取消报名、未登录 401 等场景。
+测试基于 H2 内存数据库 + MockMvc：活动接口 13 项，覆盖列表筛选、详情、报名、取消报名、未登录 401 等；用户接口 7 项，覆盖注册字段保存、仅填必填字段、重复用户名、邮箱手机号校验、资料修改、未登录访问等。
 
 ---
 
@@ -239,6 +252,7 @@ mvnw.cmd test
 - 数据库表结构设计与 SQL 辅助
 - 代码问题排查（编译错误、依赖冲突、跨域与编码问题）
 - 文档撰写与页面文案润色
+- 具体协助：注册邮箱/手机号持久化、个人中心头像编辑、最近浏览与本地存储、我的活动月历组件、轻量推荐算法与报名冲突提示、用户模块接口测试、启动脚本路径修复和文档同步
 
 所有 AI 生成的代码均经过成员理解、修改，并通过实际运行与接口测试验证。
 
@@ -254,6 +268,7 @@ mvnw.cmd test
 | 前端 401 | token 过期或未登录，重新登录 |
 | 页面能打开但列表为空 | 后端 8080 未启动 |
 | 中文乱码 | 数据库或连接串未使用 `utf8mb4` |
+| 一键启动提示找不到 Java 或 npm | 设置 `JAVA_HOME`，并确认 Node.js 安装目录已加入 PATH |
 
 ---
 
@@ -264,4 +279,5 @@ mvnw.cmd test
 - 排除 `frontend/node_modules`、`frontend/dist`、`backend/target`、`.idea`
 - `application.yml` 中不包含真实生产密码（本地默认值仅用于课程演示）
 - 数据库脚本可在空库中顺序执行成功
+- 最后在项目根目录执行 `.\mvnw.cmd test`，在 `frontend` 目录执行 `npm run build`，确认测试与构建通过
 - 按本文档步骤可在一台新机器上启动项目

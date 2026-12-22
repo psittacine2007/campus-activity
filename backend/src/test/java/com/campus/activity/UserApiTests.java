@@ -24,6 +24,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -63,6 +64,25 @@ class UserApiTests {
         assertEquals("13900139000", saved.getPhone());
         assertNotEquals("123456", saved.getPassword());
         assertTrue(saved.getPassword().startsWith("$2"));
+    }
+
+    @Test
+    void shouldRegisterWithOnlyRequiredFields() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"minimal","password":"123456"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.username", is("minimal")))
+                .andExpect(jsonPath("$.data.nickname", is("minimal")))
+                .andExpect(jsonPath("$.data.email").doesNotExist())
+                .andExpect(jsonPath("$.data.phone").doesNotExist());
+
+        User saved = userMapper.findByUsername("minimal");
+        assertNotNull(saved);
+        assertNull(saved.getEmail());
+        assertNull(saved.getPhone());
     }
 
     @Test

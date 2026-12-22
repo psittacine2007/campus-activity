@@ -1,4 +1,4 @@
-# 启动校园活动平台（后端 + 前端 + 打开浏览器）
+﻿# 启动校园活动平台（后端 + 前端 + 打开浏览器）
 # 用法：在项目根目录执行 powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
 
 $ErrorActionPreference = 'Continue'

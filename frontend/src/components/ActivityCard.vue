@@ -11,11 +11,20 @@ const props = defineProps({
 
 const emit = defineEmits(['cancel'])
 const status = computed(() => statusMeta(props.activity.status))
+const coverStyle = computed(() =>
+  props.activity.image ? { '--activity-cover': `url("${props.activity.image}")` } : {}
+)
 </script>
 
 <template>
   <article class="activity-card">
-    <RouterLink :to="`/activities/${activity.id}`" class="card-image-link" tabindex="-1" aria-hidden="true">
+    <RouterLink
+      :to="`/activities/${activity.id}`"
+      class="card-image-link"
+      :style="coverStyle"
+      tabindex="-1"
+      aria-hidden="true"
+    >
       <img :src="activity.image" :alt="`${activity.title}活动配图`" class="card-image" />
     </RouterLink>
     <div class="card-body">
