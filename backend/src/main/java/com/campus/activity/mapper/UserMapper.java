@@ -17,8 +17,8 @@ public interface UserMapper {
     @Select("SELECT * FROM users WHERE username = #{username}")
     User findByUsername(@Param("username") String username);
 
-    @Insert("INSERT INTO users(username, password, nickname, college) " +
-            "VALUES(#{username}, #{password}, #{nickname}, #{college})")
+    @Insert("INSERT INTO users(username, password, nickname, college, email, phone) " +
+            "VALUES(#{username}, #{password}, #{nickname}, #{college}, #{email}, #{phone})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(User user);
 

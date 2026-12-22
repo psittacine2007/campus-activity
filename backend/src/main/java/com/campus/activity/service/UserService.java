@@ -37,6 +37,8 @@ public class UserService {
         user.setPassword(encoder.encode(req.getPassword()));
         user.setNickname(req.getNickname() == null ? req.getUsername() : req.getNickname());
         user.setCollege(req.getCollege());
+        user.setEmail(normalize(req.getEmail()));
+        user.setPhone(normalize(req.getPhone()));
         userMapper.insert(user);
         user.setPassword(null);
         return user;

@@ -1,13 +1,31 @@
 # 启动校园活动平台（后端 + 前端 + 打开浏览器）
-# 用法：右键 → 使用 PowerShell 运行
+# 用法：在项目根目录执行 powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
 
 $ErrorActionPreference = 'Continue'
-$root = 'D:\Code\campus-activity'
+$root = $PSScriptRoot
 $jar  = Join-Path $root 'backend\target\backend-1.0.0.jar'
 $fe   = Join-Path $root 'frontend'
 
 function Test-Port([int]$port) {
     return [bool](netstat -ano | Select-String ":$port.*LISTENING")
+}
+
+function Resolve-Java {
+    if ($env:JAVA_HOME) {
+        $fromHome = Join-Path $env:JAVA_HOME 'bin\java.exe'
+        if (Test-Path $fromHome) { return $fromHome }
+    }
+    $command = Get-Command java.exe -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    return $null
+}
+
+function Resolve-Npm {
+    $command = Get-Command npm.cmd -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    $command = Get-Command npm -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    return $null
 }
 
 Write-Host '=== 校园活动平台启动 ===' -ForegroundColor Cyan
@@ -18,11 +36,16 @@ if (Test-Port 8080) {
 } else {
     if (-not (Test-Path $jar)) {
         Write-Host '[错误] 找不到后端 jar，请先执行：' -ForegroundColor Red
-        Write-Host '  cd D:\Code\campus-activity; .\mvnw.cmd package -DskipTests'
+        Write-Host "  cd `"$root`"; .\mvnw.cmd package -DskipTests"
+        exit 1
+    }
+    $java = Resolve-Java
+    if (-not $java) {
+        Write-Host '[错误] 找不到 Java。请安装 JDK 21，或设置 JAVA_HOME 后重试。' -ForegroundColor Red
         exit 1
     }
     Write-Host '[启动] 后端...' -ForegroundColor Green
-    Start-Process -FilePath 'D:\java\bin\java.exe' -ArgumentList '-jar', $jar `
+    Start-Process -FilePath $java -ArgumentList '-jar', $jar `
         -WindowStyle Hidden `
         -RedirectStandardOutput (Join-Path $root 'backend\target\app.log') `
         -RedirectStandardError  (Join-Path $root 'backend\target\app-err.log')
@@ -36,8 +59,16 @@ if (Test-Port 8080) {
 if (Test-Port 5173) {
     Write-Host '[跳过] 前端已在 5173 运行' -ForegroundColor Yellow
 } else {
+    $npm = Resolve-Npm
+    if (-not $npm) {
+        Write-Host '[错误] 找不到 npm。请安装 Node.js 并确保 npm 在 PATH 中。' -ForegroundColor Red
+        exit 1
+    }
+    if (-not (Test-Path (Join-Path $fe 'node_modules'))) {
+        Write-Host '[提示] 未找到 frontend\node_modules，将无法启动前端。请先在 frontend 目录执行 npm install。' -ForegroundColor Yellow
+    }
     Write-Host '[启动] 前端...' -ForegroundColor Green
-    Start-Process -FilePath 'C:\Program Files\nodejs\npm.cmd' -ArgumentList 'run', 'dev' `
+    Start-Process -FilePath $npm -ArgumentList 'run', 'dev' `
         -WorkingDirectory $fe -WindowStyle Hidden `
         -RedirectStandardOutput (Join-Path $fe 'vite.log') `
         -RedirectStandardError  (Join-Path $fe 'vite-err.log')

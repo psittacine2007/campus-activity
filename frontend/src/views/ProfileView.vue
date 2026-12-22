@@ -21,6 +21,7 @@ const submitting = ref(false)
 const loading = ref(true)
 const message = ref('')
 const errorMessage = ref('')
+const avatarError = ref(false)
 
 // 修改任意字段时清除旧提示
 watch(form, () => {
@@ -28,12 +29,17 @@ watch(form, () => {
   message.value = ''
 }, { deep: true })
 
+watch(() => form.value.avatar, () => {
+  avatarError.value = false
+})
+
 const joinedAt = computed(() => {
   const value = auth.user?.createdAt
   return value ? String(value).slice(0, 10).replaceAll('-', '/') : '—'
 })
 
 function fillForm(user) {
+  avatarError.value = false
   form.value = {
     nickname: user?.nickname || '',
     college: user?.college || '',
@@ -73,6 +79,8 @@ function validate() {
   if (!form.value.nickname.trim()) return '昵称不能为空'
   if (form.value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.value.email)) return '邮箱格式不正确'
   if (form.value.phone && !/^1[3-9]\d{9}$/.test(form.value.phone)) return '手机号格式不正确'
+  const avatar = form.value.avatar.trim()
+  if (avatar && !/^(https?:\/\/|\/)/i.test(avatar)) return '头像地址需为 http(s) 链接或以 / 开头的站内路径'
   return ''
 }
 
@@ -121,7 +129,13 @@ function handleLogout() {
         <p class="brand-kicker">MY PROFILE</p>
 
         <div class="avatar" aria-hidden="true">
-          <UserRound :size="30" />
+          <img
+            v-if="form.avatar && !avatarError"
+            :src="form.avatar"
+            alt=""
+            @error="avatarError = true"
+          />
+          <UserRound v-else :size="30" />
         </div>
 
         <h1 class="profile-name">{{ form.nickname || auth.user?.username || '未登录' }}</h1>
@@ -163,6 +177,20 @@ function handleLogout() {
 
         <form class="login-form" novalidate @submit.prevent="save">
           <div class="profile-grid">
+            <div class="login-field full">
+              <label for="profile-avatar">头像地址</label>
+              <div class="input-shell" :class="{ readonly: !editMode }">
+                <input
+                  id="profile-avatar"
+                  v-model="form.avatar"
+                  type="url"
+                  maxlength="255"
+                  placeholder="选填，http(s) 图片链接或站内路径"
+                  :disabled="!editMode || submitting"
+                />
+              </div>
+            </div>
+
             <div class="login-field">
               <label for="profile-nickname">昵称</label>
               <div class="input-shell" :class="{ readonly: !editMode }">
@@ -297,9 +325,16 @@ function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: var(--color-accent);
   color: var(--color-brand);
   margin-bottom: 18px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-name {
