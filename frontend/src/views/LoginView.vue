@@ -165,7 +165,10 @@ async function handleLogin() {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   margin-block: 56px 80px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
   background: var(--color-surface);
 }
 
@@ -279,14 +282,15 @@ async function handleLogin() {
 .input-shell {
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: #fff;
   transition: box-shadow 160ms ease-out, border-color 160ms ease-out;
 }
 
 .input-shell:focus-within {
   border-color: var(--color-brand);
-  box-shadow: inset 0 0 0 2px var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 16%, transparent);
 }
 
 .input-shell input:focus-visible,

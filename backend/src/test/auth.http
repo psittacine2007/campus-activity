@@ -1,0 +1,28 @@
+### 注册
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "tom",
+  "password": "123456",
+  "nickname": "汤姆",
+  "college": "软件工程"
+}
+
+### 重名测试
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "tom",
+  "password": "123456"
+}
+
+### 短密码测试
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "jerry",
+  "password": "123"
+}
