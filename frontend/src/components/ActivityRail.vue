@@ -63,20 +63,25 @@ defineProps({
   height: 100%;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-brand);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface);
-  transition: background-color 180ms ease-out;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out;
 }
 
 .rail-card:hover {
   background: var(--primitive-gray-50);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .rail-image-wrap {
   position: relative;
   overflow: hidden;
   background: var(--primitive-gray-50);
-  border-bottom: 1px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .rail-image,
@@ -102,6 +107,7 @@ defineProps({
   top: 10px;
   left: 10px;
   padding: 3px 9px;
+  border-radius: var(--radius-sm);
   background: var(--color-accent);
   color: var(--color-brand);
   font-size: 12px;
@@ -112,7 +118,7 @@ defineProps({
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 14px;
+  padding: var(--space-4);
 }
 
 .rail-body h3 {

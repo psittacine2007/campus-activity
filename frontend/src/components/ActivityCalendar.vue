@@ -199,8 +199,11 @@ watch(visibleMonth, (month) => {
 
 <style scoped>
 .calendar {
-  border: 1px solid var(--color-brand);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .calendar-toolbar {
@@ -209,7 +212,7 @@ watch(visibleMonth, (month) => {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .calendar-toolbar h2 {
@@ -229,6 +232,7 @@ watch(visibleMonth, (month) => {
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-brand);
   font-weight: 700;
@@ -356,7 +360,7 @@ watch(visibleMonth, (month) => {
 
 .calendar-day-detail {
   padding: 16px;
-  border-top: 1px solid var(--color-brand);
+  border-top: 1px solid var(--color-border);
 }
 
 .calendar-day-detail h3 {

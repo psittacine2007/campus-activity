@@ -503,7 +503,7 @@ select:focus-visible {
 
 .category-label {
   border: 1px solid var(--color-brand);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--color-brand);
 }
 
@@ -887,7 +887,7 @@ select:focus-visible {
   min-height: 44px;
   padding: 8px 20px;
   border: 1px solid var(--color-brand);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-brand);
   font-weight: 700;
