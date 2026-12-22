@@ -2,12 +2,13 @@
 -- 校园活动发现与个人计划平台 · 数据库初始化脚本
 -- 用法：
 --   mysql -u root -p --default-character-set=utf8mb4 < database/init.sql
---   或在 mysql 客户端中： source D:/Code/campus-activity-backend/database/init.sql
+--   或在 mysql 客户端中： source <项目目录>/database/init.sql
 --
 -- 说明：
 --   1. 脚本可重复执行（CREATE IF NOT EXISTS + INSERT ... ON DUPLICATE KEY）
 --   2. 执行顺序：users → activities → user_activity（外键依赖）
 --   3. users 由乙负责，activities / user_activity 及活动数据由甲提供
+--   4. 活动时间基于执行时的 NOW() 生成，演示前重新执行可恢复三种状态
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -131,3 +132,10 @@ UNION ALL
 SELECT 'activities', COUNT(*) FROM activities
 UNION ALL
 SELECT 'user_activity', COUNT(*) FROM user_activity;
+
+-- 演示前检查三种状态是否都有数据
+SELECT
+  SUM(CASE WHEN start_time > NOW() THEN 1 ELSE 0 END) AS upcoming_count,
+  SUM(CASE WHEN start_time <= NOW() AND end_time > NOW() THEN 1 ELSE 0 END) AS ongoing_count,
+  SUM(CASE WHEN end_time <= NOW() THEN 1 ELSE 0 END) AS ended_count
+FROM activities;

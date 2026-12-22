@@ -1,19 +1,26 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { RotateCcw } from 'lucide-vue-next'
-import { getActivities } from '../api/activity.js'
+import { RotateCcw, X } from 'lucide-vue-next'
+import { getActivities, getMyActivities } from '../api/activity.js'
 import { useAuth } from '../stores/auth.js'
 import ActivityCard from '../components/ActivityCard.vue'
+import ActivityRail from '../components/ActivityRail.vue'
 import SearchBar from '../components/SearchBar.vue'
 import FilterBar from '../components/FilterBar.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingState from '../components/LoadingState.vue'
+import { clearRecentlyViewed, loadRecentlyViewed } from '../utils/recentlyViewed.js'
+import { buildRecommendations } from '../utils/recommendation.js'
 
 const { auth } = useAuth()
 const activities = ref([])
 const loading = ref(false)
 const errorMessage = ref('')
 let requestSequence = 0
+const recentlyViewed = ref(loadRecentlyViewed())
+const recommendations = ref([])
+const recommendationTitle = ref('猜你喜欢')
+let recommendationSequence = 0
 
 const filters = reactive({
   keyword: '',
@@ -26,6 +33,10 @@ const filters = reactive({
 const activeFilterCount = computed(() => {
   return [filters.keyword, filters.category, filters.status, filters.college].filter(Boolean).length
 })
+
+const recommendationKicker = computed(() =>
+  recommendationTitle.value === '猜你喜欢' ? 'FOR YOU' : 'TRENDING NOW'
+)
 
 async function loadActivities() {
   const currentRequest = ++requestSequence
@@ -47,6 +58,33 @@ async function loadActivities() {
   }
 }
 
+async function loadRecommendations() {
+  const currentRequest = ++recommendationSequence
+  const recent = loadRecentlyViewed()
+  try {
+    const [upcomingActivities, joinedActivities] = await Promise.all([
+      getActivities({ status: 'upcoming' }),
+      auth.token ? getMyActivities('') : Promise.resolve([])
+    ])
+    if (currentRequest !== recommendationSequence) return
+    recommendations.value = buildRecommendations({
+      activities: upcomingActivities,
+      joinedActivities,
+      recentlyViewed: recent,
+      limit: 3
+    })
+    recommendationTitle.value = joinedActivities.length || recent.length ? '猜你喜欢' : '近期热门'
+  } catch {
+    if (currentRequest === recommendationSequence) recommendations.value = []
+  }
+}
+
+function clearRecent() {
+  clearRecentlyViewed()
+  recentlyViewed.value = []
+  loadRecommendations()
+}
+
 function resetFilters() {
   Object.assign(filters, {
     keyword: '', category: '', status: '', college: '', sort: 'time'
@@ -54,8 +92,17 @@ function resetFilters() {
   loadActivities()
 }
 
-onMounted(loadActivities)
-watch(() => auth.token, loadActivities)
+onMounted(() => {
+  recentlyViewed.value = loadRecentlyViewed()
+  loadActivities()
+  loadRecommendations()
+})
+
+watch(() => auth.token, () => {
+  recentlyViewed.value = loadRecentlyViewed()
+  loadActivities()
+  loadRecommendations()
+})
 </script>
 
 <template>
@@ -79,6 +126,37 @@ watch(() => auth.token, loadActivities)
         v-model:sort="filters.sort"
         @change="loadActivities"
       />
+    </section>
+
+    <section
+      v-if="recentlyViewed.length && !activeFilterCount"
+      class="personal-section"
+      aria-labelledby="recent-viewed-heading"
+    >
+      <div class="personal-heading">
+        <div>
+          <p class="section-kicker">RECENTLY VIEWED</p>
+          <h2 id="recent-viewed-heading">最近浏览</h2>
+        </div>
+        <button type="button" class="text-button" @click="clearRecent">
+          <X :size="16" aria-hidden="true" />清空
+        </button>
+      </div>
+      <ActivityRail :activities="recentlyViewed" />
+    </section>
+
+    <section
+      v-if="recommendations.length && !activeFilterCount"
+      class="personal-section"
+      aria-labelledby="recommendation-heading"
+    >
+      <div class="personal-heading">
+        <div>
+          <p class="section-kicker">{{ recommendationKicker }}</p>
+          <h2 id="recommendation-heading">{{ recommendationTitle }}</h2>
+        </div>
+      </div>
+      <ActivityRail :activities="recommendations" />
     </section>
 
     <div class="result-toolbar">
@@ -117,3 +195,27 @@ watch(() => auth.token, loadActivities)
     </section>
   </div>
 </template>
+
+<style scoped>
+.personal-section {
+  margin-bottom: 32px;
+}
+
+.personal-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.personal-heading .section-kicker {
+  margin-bottom: 6px;
+}
+
+.personal-heading h2 {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 26px;
+}
+</style>

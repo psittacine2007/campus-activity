@@ -1,6 +1,6 @@
 # 校园活动平台 · 接口文档（API Contract）
 
-> 版本：v0.1（2026-12-07）
+> 版本：v0.3（2026-12-22）
 > 后端：Spring Boot 4.0.10 + MyBatis + MySQL 8.0.46
 > 前端：Vue 3 + Vite + Axios
 > 维护：乙（用户模块）· 复审：甲（活动模块）
@@ -56,7 +56,7 @@ Authorization: Bearer <token>
 | 200 | 成功 | `{code:200, message:"ok", data:...}` |
 | 400 | 参数校验失败、业务错误（用户名已存在、密码错误） | `{code:400, message:"...", data:null}` |
 | 401 | 未带 token / token 无效或过期 | `{code:401, message:"未登录", data:null}` |
-| 404 | 资源不存在 | Spring 默认错误体 |
+| 404 | 资源不存在 | `{code:404, message:"活动不存在", data:null}` |
 
 > 前端拦截器建议：`401` → 清掉本地 token 并跳登录页；其他 → 用 `message` 弹提示。
 
@@ -85,13 +85,17 @@ Content-Type: application/json
 | password | string | ✅ | 6–20 位 |
 | nickname | string | ❌ | 不传则默认等于 username |
 | college | string | ❌ | 学院 |
+| email | string | ❌ | 邮箱格式，≤ 100 个字符 |
+| phone | string | ❌ | `^1[3-9]\d{9}$` |
 
 ```json
 {
   "username": "tom",
   "password": "123456",
   "nickname": "汤姆",
-  "college": "软件工程"
+  "college": "软件工程",
+  "email": "tom@example.com",
+  "phone": "13800138000"
 }
 ```
 
@@ -106,8 +110,8 @@ Content-Type: application/json
     "username": "tom",
     "nickname": "汤姆",
     "college": "软件工程",
-    "email": null,
-    "phone": null,
+    "email": "tom@example.com",
+    "phone": "13800138000",
     "bio": null,
     "avatar": null,
     "createdAt": "2026-12-07T19:20:00"
@@ -121,6 +125,8 @@ Content-Type: application/json
 |---|---|---|
 | 用户名为空 / 密码太短 | 400 | 具体校验提示 |
 | 用户名已存在 | 400 | 用户名已存在 |
+| 邮箱格式不正确 | 400 | 邮箱格式不正确 |
+| 手机号格式不正确 | 400 | 手机号格式不正确 |
 
 ---
 
@@ -256,7 +262,7 @@ Content-Type: application/json
 
 ---
 
-## 三、活动模块（甲 · 契约已确认，待实现）
+## 三、活动模块（甲 · 已实现）
 
 > 以下 4 项已于 2026-12-10 与甲确认，实现时按此执行，不再变更：
 > 1. `status` 使用英文枚举 `upcoming / ongoing / ended`，前端负责映射成中文标签
@@ -449,6 +455,7 @@ CREATE TABLE user_activity (
 | 错误提示 | 优先显示 `response.data.message` |
 | 时间展示 | 后端返回 ISO 字符串，前端格式化 |
 | 开发代理 | `/api` → `http://localhost:8080` |
+| 最近浏览 | `localStorage` 键 `campus-recently-viewed`，最多保留 6 条 |
 
 **Axios 拦截器建议（甲实现）**
 
@@ -473,9 +480,23 @@ request.interceptors.response.use(
 
 ---
 
-## 六、变更记录
+## 六、扩展功能说明（前端实现）
+
+以下功能复用现有接口，不新增后端端点：
+
+| 功能 | 数据来源 | 说明 |
+|---|---|---|
+| 最近浏览 | `localStorage` | 进入活动详情时记录；活动列表页展示最近 6 条，支持一键清空 |
+| 我的活动月历 | `GET /api/users/me/activities` | 按 `startTime` 日期分组，支持切换月份、回到今天和点击日期查看当天活动 |
+| 猜你喜欢 / 近期热门 | `GET /api/activities?status=upcoming`、`GET /api/users/me/activities`、最近浏览 | 按已报名活动类别与学院、最近浏览类别和报名人数计算得分，取前 3 条；无个性化信号时展示近期热门 |
+| 报名时间冲突提醒 | 报名前查询 `GET /api/users/me/activities` | 发现时间重叠时先弹出确认；后端报名校验规则不变 |
+
+> 推荐与冲突检查失败时不会改变后端报名数据。报名接口仍由 JWT、活动状态和唯一约束保证最终一致性。
+
+## 七、变更记录
 
 | 日期 | 版本 | 变更 | 负责人 |
 |---|---|---|---|
 | 2026-12-07 | v0.1 | 初版：用户模块接口定稿，活动模块契约先行 | 乙 |
 | 2026-12-10 | v0.2 | 活动模块 4 项约定（status 枚举 / joined / 路径 / joinCount）确认 | 乙、甲 |
+| 2026-12-22 | v0.3 | 注册支持邮箱/手机号；活动模块标记为已实现；补充 404 响应和扩展功能说明 | 甲乙 |

@@ -2,9 +2,10 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Building2, CalendarClock, CheckCircle2, Clock3, MapPin, UserRound, UsersRound } from 'lucide-vue-next'
-import { cancelActivity, getActivityById, joinActivity } from '../api/activity.js'
+import { cancelActivity, getActivityById, getMyActivities, joinActivity } from '../api/activity.js'
 import { useAuth } from '../stores/auth.js'
-import { formatFullDateTime, statusMeta } from '../utils/activity.js'
+import { formatDateTime, formatFullDateTime, statusMeta } from '../utils/activity.js'
+import { rememberActivity } from '../utils/recentlyViewed.js'
 import LoadingState from '../components/LoadingState.vue'
 
 const route = useRoute()
@@ -18,6 +19,9 @@ const operationError = ref('')
 const operationMessage = ref('')
 
 const status = computed(() => statusMeta(activity.value?.status))
+const coverStyle = computed(() =>
+  activity.value?.image ? { '--activity-cover': `url("${activity.value.image}")` } : {}
+)
 const buttonText = computed(() => {
   if (operating.value) return activity.value?.joined ? '正在取消…' : '正在报名…'
   if (activity.value?.status === 'ended') return '活动已结束'
@@ -29,6 +33,7 @@ async function loadDetail() {
   errorMessage.value = ''
   try {
     activity.value = await getActivityById(route.params.id)
+    rememberActivity(activity.value)
   } catch (error) {
     errorMessage.value = error.userMessage || '活动详情加载失败'
   } finally {
@@ -49,6 +54,14 @@ async function handleJoinOrCancel() {
   const wasJoined = activity.value.joined
   const activityId = activity.value.id
   try {
+    if (!wasJoined) {
+      const conflict = await findTimeConflict(activity.value)
+      if (conflict && !window.confirm(
+        `该活动与「${conflict.title}」时间重叠（${formatDateTime(conflict.startTime)} 开始），仍要报名吗？`
+      )) {
+        return
+      }
+    }
     if (wasJoined) {
       await cancelActivity(activityId)
     } else {
@@ -62,6 +75,18 @@ async function handleJoinOrCancel() {
   } finally {
     operating.value = false
   }
+}
+
+async function findTimeConflict(currentActivity) {
+  const myActivities = await getMyActivities('')
+  const currentStart = new Date(currentActivity.startTime).getTime()
+  const currentEnd = new Date(currentActivity.endTime).getTime()
+  return myActivities.find((item) => {
+    if (String(item.id) === String(currentActivity.id)) return false
+    const itemStart = new Date(item.startTime).getTime()
+    const itemEnd = new Date(item.endTime).getTime()
+    return currentStart < itemEnd && currentEnd > itemStart
+  }) || null
 }
 
 onMounted(loadDetail)
@@ -95,7 +120,9 @@ watch(() => route.params.id, loadDetail)
       </section>
 
       <div class="detail-layout">
-        <img :src="activity.image" :alt="`${activity.title}活动配图`" class="detail-image" />
+        <div class="detail-image-wrap" :style="coverStyle">
+          <img :src="activity.image" :alt="`${activity.title}活动配图`" class="detail-image" />
+        </div>
 
         <section class="detail-info" aria-label="活动基本信息">
           <dl class="detail-list">

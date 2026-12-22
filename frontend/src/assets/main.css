@@ -437,14 +437,34 @@ select:focus-visible {
 }
 
 .card-image-link {
+  position: relative;
+  isolation: isolate;
   display: block;
   overflow: hidden;
+  background: var(--primitive-gray-50);
+}
+
+.card-image-link::before,
+.detail-image-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: 0;
+  background-image: var(--activity-cover);
+  background-position: center;
+  background-size: cover;
+  filter: blur(18px) saturate(1.05);
+  transform: scale(1.08);
+  opacity: 0.68;
 }
 
 .card-image {
+  position: relative;
+  z-index: 1;
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
+  background: transparent;
   border-bottom: 1px solid var(--color-border);
   transition: opacity 220ms ease-out;
 }
@@ -614,6 +634,10 @@ select:focus-visible {
   border-bottom: 0;
 }
 
+.activity-card.featured .card-image-link {
+  height: 100%;
+}
+
 .activity-card.featured .card-title {
   font-size: 30px;
 }
@@ -728,12 +752,23 @@ select:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
+.detail-image-wrap {
+  position: relative;
+  isolation: isolate;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--primitive-gray-50);
+  border-right: 1px solid var(--color-border);
+}
+
 .detail-image {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   min-height: 420px;
-  object-fit: cover;
-  border-right: 1px solid var(--color-border);
+  object-fit: contain;
+  background: transparent;
 }
 
 .detail-info {
@@ -1004,11 +1039,16 @@ select:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .detail-image {
+  .detail-image-wrap {
     min-height: 0;
-    aspect-ratio: 16 / 9;
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .detail-image {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
 }
 

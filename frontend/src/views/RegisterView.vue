@@ -46,7 +46,9 @@ async function handleRegister() {
       username: form.value.username.trim(),
       password: form.value.password,
       nickname: form.value.nickname.trim() || null,
-      college: form.value.college.trim() || null
+      college: form.value.college.trim() || null,
+      email: form.value.email.trim() || null,
+      phone: form.value.phone.trim() || null
     })
     await router.push({ name: 'login', query: { registered: '1', username: form.value.username.trim() } })
   } catch (error) {
