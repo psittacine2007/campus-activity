@@ -107,11 +107,13 @@ defineProps({
   top: 10px;
   left: 10px;
   padding: 3px 9px;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 45%, white);
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 22%, white);
   color: var(--color-brand);
   font-size: 12px;
   font-weight: 800;
+  box-shadow: var(--shadow-sm);
 }
 
 .rail-body {

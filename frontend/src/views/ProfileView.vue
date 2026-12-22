@@ -310,10 +310,10 @@ function handleLogout() {
   display: flex;
   flex-direction: column;
   padding: 40px 36px 44px;
-  background:
-    radial-gradient(70% 85% at 88% 8%, color-mix(in oklab, var(--primitive-cyan) 26%, transparent) 0%, transparent 62%),
-    radial-gradient(80% 90% at 4% 100%, color-mix(in oklab, var(--primitive-blue) 30%, transparent) 0%, transparent 65%),
-    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, var(--primitive-blue)) 0%, color-mix(in oklab, var(--color-brand) 78%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 72%, var(--primitive-cyan)) 100%);
+    background:
+    radial-gradient(70% 85% at 88% 8%, color-mix(in oklab, var(--primitive-cyan) 12%, transparent) 0%, transparent 58%),
+    radial-gradient(80% 90% at 4% 100%, color-mix(in oklab, var(--primitive-blue) 14%, transparent) 0%, transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 94%, white) 0%, color-mix(in oklab, var(--color-brand) 90%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-cyan)) 100%);
   color: #fff;
 }
 

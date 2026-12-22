@@ -509,18 +509,18 @@ select:focus-visible {
 }
 
 .status-upcoming {
-  background: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 22%, white);
   color: var(--color-brand);
 }
 
 .status-ongoing {
-  background: var(--color-info);
+  background: color-mix(in oklab, var(--color-info) 16%, white);
   color: var(--color-brand);
 }
 
 .status-ended {
-  background: var(--color-border);
-  color: var(--color-text);
+  background: color-mix(in oklab, var(--color-border) 55%, white);
+  color: var(--color-text-muted);
 }
 
 .joined-label {
