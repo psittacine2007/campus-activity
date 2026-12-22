@@ -177,7 +177,10 @@ async function handleLogin() {
   position: relative;
   overflow: hidden;
   padding: 48px 40px 56px;
-  background: var(--color-brand);
+  background:
+    radial-gradient(70% 85% at 88% 8%, color-mix(in oklab, var(--primitive-cyan) 26%, transparent) 0%, transparent 62%),
+    radial-gradient(80% 90% at 4% 100%, color-mix(in oklab, var(--primitive-blue) 30%, transparent) 0%, transparent 65%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, var(--primitive-blue)) 0%, color-mix(in oklab, var(--color-brand) 78%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 72%, var(--primitive-cyan)) 100%);
   color: #fff;
 }
 
@@ -205,7 +208,7 @@ async function handleLogin() {
 .brand-desc {
   max-width: 22em;
   margin: 0 0 32px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 15px;
 }
 
@@ -232,7 +235,7 @@ async function handleLogin() {
 }
 
 .brand-stats span {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.66);
   font-size: 13px;
 }
 
