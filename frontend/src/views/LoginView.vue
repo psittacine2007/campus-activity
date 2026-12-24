@@ -22,8 +22,8 @@ watch([username, password], () => {
 
 const justRegistered = computed(() => route.query.registered === '1')
 
-function fillDemoAccount() {
-  username.value = 'tom'
+function fillDemoAccount(kind = 'user') {
+  username.value = kind === 'admin' ? 'admin' : 'tom'
   password.value = '123456'
   errorMessage.value = ''
 }
@@ -43,8 +43,9 @@ async function handleLogin() {
   try {
     const data = await loginRequest({ username: username.value.trim(), password: password.value })
     login(data)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/my-activities'
-    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/my-activities'
+    const fallback = data.user?.role === 'admin' ? '/admin' : '/my-activities'
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : fallback
+    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : fallback
     await router.push(safeRedirect)
   } catch (error) {
     errorMessage.value = error.userMessage || '登录失败，请稍后重试'
@@ -64,7 +65,7 @@ async function handleLogin() {
         <p class="brand-desc">浏览活动、在线报名、管理你的个人计划</p>
 
         <ul class="brand-stats">
-          <li><strong>12</strong><span>场活动</span></li>
+          <li><strong>20</strong><span>场活动</span></li>
           <li><strong>4</strong><span>种类别</span></li>
           <li><strong>3</strong><span>种状态</span></li>
         </ul>
@@ -127,14 +128,24 @@ async function handleLogin() {
             </div>
           </div>
 
-          <button
-            type="button"
-            class="demo-chip"
-            :disabled="submitting"
-            @click="fillDemoAccount"
-          >
-            演示用测试账号：tom / 123456（点击填入）
-          </button>
+          <div class="demo-account-list">
+            <button
+              type="button"
+              class="demo-chip"
+              :disabled="submitting"
+              @click="fillDemoAccount('user')"
+            >
+              普通用户：tom / 123456（点击填入）
+            </button>
+            <button
+              type="button"
+              class="demo-chip"
+              :disabled="submitting"
+              @click="fillDemoAccount('admin')"
+            >
+              管理员：admin / 123456（点击填入）
+            </button>
+          </div>
 
           <p v-if="errorMessage" class="error-message error-with-icon" role="alert">
             <AlertCircle :size="16" aria-hidden="true" />{{ errorMessage }}
@@ -366,6 +377,16 @@ async function handleLogin() {
   font-weight: 600;
   text-align: left;
   transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.demo-account-list {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.demo-account-list .demo-chip {
+  margin: 0;
 }
 
 .demo-chip-dot {

@@ -6,7 +6,11 @@ export const STATUS_OPTIONS = [
 ]
 
 export const CATEGORY_OPTIONS = ['学术讲座', '文体活动', '志愿活动', '社团活动']
-export const COLLEGE_OPTIONS = ['计算机学院', '软件学院', '电子信息学院', '体育学院', '艺术学院', '自动化学院', '环境学院', '图书馆']
+export const COLLEGE_OPTIONS = [
+  '计算机学院', '软件学院', '电子信息学院', '自动化学院',
+  '体育学院', '艺术学院', '人文学院', '教育学院',
+  '理学院', '环境学院', '生命科学学院', '图书馆'
+]
 
 export function statusMeta(status) {
   return {

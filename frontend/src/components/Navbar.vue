@@ -24,6 +24,13 @@ function handleLogout() {
       <nav class="nav-links" aria-label="主导航">
         <RouterLink to="/activities" class="nav-link">发现活动</RouterLink>
         <RouterLink to="/my-activities" class="nav-link">我的活动</RouterLink>
+        <RouterLink
+          v-if="auth.token && auth.user?.role === 'admin'"
+          to="/admin"
+          class="nav-link"
+        >
+          活动管理
+        </RouterLink>
         <RouterLink to="/profile" class="nav-link">个人中心</RouterLink>
       </nav>
 
