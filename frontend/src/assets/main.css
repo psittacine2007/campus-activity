@@ -1,23 +1,25 @@
 /* 第一层：色彩原语 */
 :root {
-  --primitive-navy: oklch(28% 0.105 283);
-  --primitive-yellow: oklch(97% 0.21 108);
-  --primitive-yellow-dark: oklch(86% 0.18 96);
-  --primitive-cyan: oklch(68% 0.15 229);
-  --primitive-blue: oklch(55% 0.16 252);
-  --primitive-gray-50: oklch(97% 0.003 250);
-  --primitive-gray-100: oklch(99% 0.003 250);
-  --primitive-gray-300: oklch(88% 0.008 250);
-  --primitive-gray-600: oklch(43% 0.012 250);
-  --primitive-gray-900: oklch(21% 0.012 250);
-  --primitive-error: oklch(45% 0.18 25);
-  --primitive-error-bg: oklch(94% 0.035 25);
+  --primitive-navy: #22364d;
+  --primitive-yellow: #f6dba0;
+  --primitive-yellow-dark: #e6c27a;
+  --primitive-cyan: #9cd3c6;
+  --primitive-blue: #6f8fbd;
+  --primitive-coral: #e7a48e;
+  --primitive-gray-50: #f6f7f9;
+  --primitive-gray-100: #ffffff;
+  --primitive-gray-300: #e3e8ef;
+  --primitive-gray-600: #5a6678;
+  --primitive-gray-900: #1f2a3a;
+  --primitive-error: #b42318;
+  --primitive-error-bg: #fdecea;
 
   /* 第二层：语义颜色 */
   --color-brand: var(--primitive-navy);
   --color-accent: var(--primitive-yellow);
   --color-accent-strong: var(--primitive-yellow-dark);
   --color-info: var(--primitive-cyan);
+  --color-coral: var(--primitive-coral);
   --color-bg: var(--primitive-gray-50);
   --color-surface: var(--primitive-gray-100);
   --color-text: var(--primitive-gray-900);

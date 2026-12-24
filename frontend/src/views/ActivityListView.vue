@@ -139,6 +139,8 @@ useAutoRefresh(() => {
       </div>
       <span class="hero-deco hero-deco-a" aria-hidden="true"></span>
       <span class="hero-deco hero-deco-b" aria-hidden="true"></span>
+      <span class="hero-deco hero-deco-c" aria-hidden="true"></span>
+      <span class="hero-deco hero-deco-d" aria-hidden="true"></span>
     </section>
 
     <section class="search-section" aria-label="搜索活动">
@@ -273,24 +275,66 @@ useAutoRefresh(() => {
 }
 
 .hero-deco-a {
-  top: -10px;
-  right: 34%;
-  width: 80px;
-  height: 80px;
-  border: 2px solid var(--color-accent-strong);
+  top: -14px;
+  right: 37%;
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--primitive-blue);
   border-radius: var(--radius-sm);
-  transform: rotate(8deg);
-  opacity: 0.8;
+  transform: rotate(9deg);
+  opacity: 0.65;
 }
 
 .hero-deco-b {
-  top: 58px;
-  right: 29%;
+  top: 62px;
+  right: 34%;
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: var(--color-info);
-  opacity: 0.75;
+  opacity: 0.9;
+}
+
+.hero-deco-c {
+  top: 16px;
+  right: 32%;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--color-accent) 85%, white);
+  transform: rotate(-12deg);
+  opacity: 0.9;
+}
+
+.hero-deco-d {
+  top: 88px;
+  right: 32%;
+  width: 16px;
+  height: 16px;
+}
+
+.hero-deco-d::before,
+.hero-deco-d::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: var(--color-coral);
+}
+
+.hero-deco-d::before {
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.hero-deco-d::after {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  transform: translateY(-50%);
 }
 
 .personal-section {
