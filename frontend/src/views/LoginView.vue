@@ -186,13 +186,27 @@ async function handleLogin() {
 /* 左侧品牌区 */
 .auth-brand {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   padding: 48px 40px 56px;
-    background:
-    radial-gradient(70% 85% at 88% 8%, color-mix(in oklab, var(--primitive-cyan) 12%, transparent) 0%, transparent 58%),
-    radial-gradient(80% 90% at 4% 100%, color-mix(in oklab, var(--primitive-blue) 14%, transparent) 0%, transparent 60%),
-    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 94%, white) 0%, color-mix(in oklab, var(--color-brand) 90%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-cyan)) 100%);
+  background:
+    radial-gradient(85% 70% at 86% 8%, color-mix(in oklab, var(--primitive-cyan) 30%, transparent) 0%, transparent 60%),
+    radial-gradient(80% 80% at 8% 100%, color-mix(in oklab, var(--primitive-coral) 22%, transparent) 0%, transparent 62%),
+    radial-gradient(70% 60% at 100% 96%, color-mix(in oklab, var(--color-accent) 18%, transparent) 0%, transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, white) 0%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 82%, var(--primitive-cyan)) 100%);
   color: #fff;
+}
+
+.auth-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  pointer-events: none;
 }
 
 .brand-kicker {
@@ -486,8 +500,29 @@ async function handleLogin() {
   }
 
   .auth-brand {
-    padding: 32px 28px 40px;
-  }
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 48px 40px 56px;
+  background:
+    radial-gradient(85% 70% at 86% 8%, color-mix(in oklab, var(--primitive-cyan) 30%, transparent) 0%, transparent 60%),
+    radial-gradient(80% 80% at 8% 100%, color-mix(in oklab, var(--primitive-coral) 22%, transparent) 0%, transparent 62%),
+    radial-gradient(70% 60% at 100% 96%, color-mix(in oklab, var(--color-accent) 18%, transparent) 0%, transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, white) 0%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 82%, var(--primitive-cyan)) 100%);
+  color: #fff;
+}
+
+.auth-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  pointer-events: none;
+}
 
   .auth-panel {
     padding: 32px 28px;

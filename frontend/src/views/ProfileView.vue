@@ -318,12 +318,6 @@ function handleLogout() {
           <span class="block block-a"></span>
           <span class="block block-b"></span>
           <span class="block block-c"></span>
-          <span class="particle particle-1"></span>
-          <span class="particle particle-2"></span>
-          <span class="particle particle-3"></span>
-          <span class="particle particle-4"></span>
-          <span class="particle particle-5"></span>
-          <span class="particle particle-6"></span>
         </div>
       </aside>
 
@@ -795,28 +789,6 @@ function handleLogout() {
   opacity: 0.5;
 }
 
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.65;
-  animation: profile-float 7s ease-in-out infinite alternate;
-}
-
-.particle-1 { top: 24%; left: 12%; width: 8px; height: 8px; background: var(--color-accent); }
-.particle-2 { top: 38%; left: 26%; width: 5px; height: 5px; background: #fff; opacity: 0.4; animation-delay: -2s; }
-.particle-3 { top: 62%; left: 18%; width: 10px; height: 10px; background: var(--color-coral); opacity: 0.5; animation-delay: -4s; }
-.particle-4 { top: 74%; left: 38%; width: 6px; height: 6px; background: var(--color-info); animation-delay: -1s; }
-.particle-5 { top: 18%; left: 72%; width: 4px; height: 4px; background: #fff; opacity: 0.35; animation-delay: -3s; }
-.particle-6 { top: 80%; left: 62%; width: 9px; height: 9px; background: var(--color-accent); opacity: 0.35; animation-delay: -5s; }
-
-@keyframes profile-float {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(0, -14px, 0) scale(1.15);
-  }
-}
 /* 右侧 */
 .auth-panel {
   padding: 44px 40px 36px;
