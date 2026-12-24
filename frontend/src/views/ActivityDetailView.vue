@@ -127,7 +127,10 @@ useAutoRefresh(refreshDetail)
           </div>
           <h1>{{ activity.title }}</h1>
         </div>
-        <p>{{ activity.organizer }}</p>
+        <div class="detail-host">
+      <p class="detail-host-label"><Building2 :size="13" aria-hidden="true" />HOSTED BY</p>
+      <p class="detail-host-name">{{ activity.organizer }}</p>
+    </div>
       </section>
 
       <div class="detail-layout">
@@ -222,11 +225,31 @@ useAutoRefresh(refreshDetail)
   overflow-wrap: anywhere;
 }
 
-.detail-heading > p {
+.detail-host {
+  align-self: end;
+  justify-self: end;
   max-width: 28ch;
-  margin-bottom: 2px;
+  padding-left: 14px;
+  border-left: 3px solid var(--color-accent);
+}
+
+.detail-host-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.detail-host-name {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .detail-heading .card-labels {
@@ -392,6 +415,10 @@ useAutoRefresh(refreshDetail)
 @media (max-width: 720px) {
   .detail-heading h1 {
     font-size: 30px;
+  }
+
+  .detail-host {
+    justify-self: start;
   }
 
   .detail-list {
