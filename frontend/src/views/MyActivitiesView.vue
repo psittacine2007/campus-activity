@@ -201,27 +201,33 @@ useAutoRefresh(refreshMyActivities)
 }
 
 .view-switch {
-  display: flex;
+  display: inline-flex;
   gap: 0;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
 }
 
 .view-switch button {
-  min-height: 44px;
+  min-height: 38px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-brand);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
   background: transparent;
-  color: var(--color-brand);
+  color: var(--color-text-muted);
   font-weight: 700;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
-.view-switch button + button {
-  border-left: 0;
+.view-switch button:hover {
+  color: var(--color-brand);
+  background: var(--primitive-gray-50);
 }
 
-.view-switch button:hover,
 .view-switch button.active {
   background: var(--color-brand);
   color: var(--color-surface);

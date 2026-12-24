@@ -152,6 +152,7 @@ watch(visibleMonth, (month) => {
         :class="{
           'other-month': !cell.inMonth,
           today: cell.isToday,
+          'has-events': cell.events.length > 0,
           selected: selectedDate === cell.key
         }"
         :aria-label="dayAriaLabel(cell)"
@@ -315,19 +316,37 @@ watch(visibleMonth, (month) => {
   color: var(--color-text-muted);
 }
 
-.calendar-day.selected {
+.calendar-day.has-events {
+  background: color-mix(in oklab, var(--color-accent) 16%, white);
+}
+
+.calendar-day.has-events:hover {
+  background: color-mix(in oklab, var(--color-accent) 26%, white);
+}
+
+.calendar-day.other-month.has-events {
+  background: color-mix(in oklab, var(--color-accent) 8%, white);
+}
+.calendar-day.has-events {
+  background: color-mix(in oklab, var(--color-accent) 16%, white);
+}
+
+.calendar-day.has-events:hover {
+  background: color-mix(in oklab, var(--color-accent) 26%, white);
+}
+
+.calendar-day.other-month.has-events {
+  background: color-mix(in oklab, var(--color-accent) 8%, white);
+}
+.calendar-day.selected,
+.calendar-day.selected.has-events {
   background: color-mix(in oklab, var(--color-accent) 18%, white);
   box-shadow: inset 0 0 0 2px var(--color-brand);
 }
 
 .calendar-day.today .day-number {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 800;
+  background: var(--color-brand);
+  color: var(--color-surface);
 }
 
 .day-top {
@@ -348,8 +367,11 @@ watch(visibleMonth, (month) => {
 }
 
 .day-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 40%, white);
   color: var(--color-brand);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -463,8 +485,14 @@ watch(visibleMonth, (month) => {
 }
 
   .day-count {
-    font-size: 10px;
-  }
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 40%, white);
+  color: var(--color-brand);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 
   .day-events {
     display: none;
