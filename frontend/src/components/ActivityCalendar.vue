@@ -257,15 +257,21 @@ watch(visibleMonth, (month) => {
 .calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: var(--color-brand);
-  color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .calendar-weekdays span {
-  padding: 8px 4px;
+  padding: 10px 4px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+}
+
+.calendar-weekdays span:nth-child(6),
+.calendar-weekdays span:nth-child(7) {
+  color: var(--color-brand);
 }
 
 .calendar-grid {
@@ -275,7 +281,7 @@ watch(visibleMonth, (month) => {
 
 .calendar-day {
   min-width: 0;
-  min-height: 112px;
+  min-height: 96px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -303,13 +309,18 @@ watch(visibleMonth, (month) => {
 }
 
 .calendar-day.selected {
+  background: color-mix(in oklab, var(--color-accent) 18%, white);
   box-shadow: inset 0 0 0 2px var(--color-brand);
-  background: var(--color-accent);
 }
 
 .calendar-day.today .day-number {
-  background: var(--color-brand);
-  color: var(--color-surface);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .day-top {
@@ -324,6 +335,7 @@ watch(visibleMonth, (month) => {
   height: 28px;
   display: grid;
   place-items: center;
+  border-radius: 50%;
   font-size: 13px;
   font-weight: 800;
 }
@@ -343,7 +355,8 @@ watch(visibleMonth, (month) => {
 
 .calendar-event {
   display: block;
-  padding: 2px 4px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   font-size: 11px;
   font-weight: 750;
@@ -385,6 +398,7 @@ watch(visibleMonth, (month) => {
   gap: 4px 12px;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   transition: border-color 160ms ease-out, background-color 160ms ease-out;
 }
 

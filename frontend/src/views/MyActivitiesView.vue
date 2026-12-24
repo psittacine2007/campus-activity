@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { CalendarDays, List as ListIcon } from 'lucide-vue-next'
+import { CalendarDays, Info, List as ListIcon } from 'lucide-vue-next'
 import { cancelActivity, getMyActivities } from '../api/activity.js'
 import { STATUS_OPTIONS } from '../utils/activity.js'
 import { useAutoRefresh } from '../utils/autoRefresh.js'
@@ -80,7 +80,10 @@ useAutoRefresh(refreshMyActivities)
         <p class="section-kicker">MY SCHEDULE</p>
         <h1>我的活动</h1>
       </div>
-      <p>这里只显示当前账号已报名的活动。取消参加后，列表与活动详情会同步更新；活动状态会按当前时间自动更新。</p>
+      <div class="schedule-note">
+        <Info :size="17" aria-hidden="true" />
+        <p>这里只显示当前账号已报名的活动。取消参加后，列表与活动详情会同步更新；活动状态会按当前时间自动更新。</p>
+      </div>
     </section>
 
     <div class="activities-toolbar">
@@ -149,6 +152,30 @@ useAutoRefresh(refreshMyActivities)
 </template>
 
 <style scoped>
+.schedule-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 46ch;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.schedule-note svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--color-brand);
+}
+
+.schedule-note p {
+  margin: 0;
+}
 .activities-toolbar {
   display: flex;
   flex-wrap: wrap;
