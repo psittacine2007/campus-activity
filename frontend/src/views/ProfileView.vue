@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { AlertCircle, Check, CheckCircle2, LogOut, Pencil, UserRound, X } from 'lucide-vue-next'
+import { AlertCircle, Check, CheckCircle2, ClipboardPaste, ImagePlus, LogOut, Pencil, UserRound, X } from 'lucide-vue-next'
 import { getMe, updateMe } from '../api/auth.js'
 import { useAuth } from '../stores/auth.js'
 
@@ -22,6 +22,10 @@ const loading = ref(true)
 const message = ref('')
 const errorMessage = ref('')
 const avatarError = ref(false)
+const avatarInput = ref(null)
+const avatarZone = ref(null)
+const avatarTip = ref('')
+const avatarProcessing = ref(false)
 
 // 修改任意字段时清除旧提示
 watch(form, () => {
@@ -40,6 +44,7 @@ const joinedAt = computed(() => {
 
 function fillForm(user) {
   avatarError.value = false
+  avatarTip.value = ''
   form.value = {
     nickname: user?.nickname || '',
     college: user?.college || '',
@@ -51,6 +56,7 @@ function fillForm(user) {
 }
 
 onMounted(async () => {
+  document.addEventListener('paste', handlePaste)
   fillForm(auth.user)
   try {
     const user = await getMe()
@@ -63,9 +69,14 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  document.removeEventListener('paste', handlePaste)
+})
+
 function startEdit() {
   message.value = ''
   errorMessage.value = ''
+  avatarTip.value = ''
   editMode.value = true
 }
 
@@ -73,6 +84,134 @@ function cancelEdit() {
   fillForm(auth.user)
   editMode.value = false
   errorMessage.value = ''
+  avatarTip.value = ''
+}
+
+function handleAvatarZoneClick() {
+  if (!editMode.value) {
+    startEdit()
+    return
+  }
+  avatarZone.value?.focus()
+}
+
+function pickAvatar() {
+  if (!editMode.value) startEdit()
+  avatarInput.value?.click()
+}
+
+function handleAvatarFileChange(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (file) applyAvatarFile(file)
+}
+
+function handleAvatarDrop(event) {
+  const file = event.dataTransfer?.files?.[0]
+  if (file) applyAvatarFile(file)
+}
+
+function handlePaste(event) {
+  const clipboard = event.clipboardData
+  if (!clipboard) return
+  const items = Array.from(clipboard.items || [])
+  const imageItem = items.find((item) => item.type.startsWith('image/'))
+  let file = imageItem ? imageItem.getAsFile() : null
+  if (!file) {
+    file = Array.from(clipboard.files || []).find((item) => item.type.startsWith('image/'))
+  }
+  if (!file) return
+  event.preventDefault()
+  applyAvatarFile(file)
+}
+
+async function pasteAvatarFromClipboard() {
+  if (!editMode.value) startEdit()
+  if (avatarProcessing.value) return
+  if (!navigator.clipboard?.read) {
+    errorMessage.value = '当前浏览器不支持读取剪贴板，请直接按 Ctrl+V 粘贴'
+    return
+  }
+  try {
+    const items = await navigator.clipboard.read()
+    for (const item of items) {
+      const type = item.types.find((value) => value.startsWith('image/'))
+      if (type) {
+        const blob = await item.getType(type)
+        await applyAvatarFile(new File([blob], 'avatar', { type }))
+        return
+      }
+    }
+    errorMessage.value = '剪贴板里没有图片，请先复制一张照片'
+  } catch (error) {
+    errorMessage.value = '读取剪贴板失败，请点击页面后直接按 Ctrl+V 粘贴'
+  }
+}
+
+async function applyAvatarFile(file) {
+  if (!file) return
+  if (!editMode.value) startEdit()
+  if (avatarProcessing.value) return
+  if (file.type && !file.type.startsWith('image/')) {
+    errorMessage.value = '请选择图片文件'
+    return
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    errorMessage.value = '图片过大，请选择 12MB 以内的图片'
+    return
+  }
+  avatarProcessing.value = true
+  avatarTip.value = '正在处理图片…'
+  errorMessage.value = ''
+  message.value = ''
+  try {
+    form.value.avatar = await compressAvatar(file)
+    avatarTip.value = '头像已更新，点击“保存”生效'
+  } catch (error) {
+    avatarTip.value = ''
+    errorMessage.value = error.message || '头像处理失败，请重试'
+  } finally {
+    avatarProcessing.value = false
+  }
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('图片读取失败'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('图片读取失败，请换一张图片'))
+    image.src = src
+  })
+}
+
+async function compressAvatar(file) {
+  const source = await readFileAsDataURL(file)
+  const image = await loadImage(source)
+  const width = image.naturalWidth || image.width
+  const height = image.naturalHeight || image.height
+  if (!width || !height) throw new Error('图片读取失败')
+  const size = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('当前浏览器不支持图片处理')
+  const side = Math.min(width, height)
+  const sx = (width - side) / 2
+  const sy = (height - side) / 2
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, size, size)
+  context.drawImage(image, sx, sy, side, side, 0, 0, size, size)
+  return canvas.toDataURL('image/jpeg', 0.86)
 }
 
 function validate() {
@@ -80,7 +219,8 @@ function validate() {
   if (form.value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.value.email)) return '邮箱格式不正确'
   if (form.value.phone && !/^1[3-9]\d{9}$/.test(form.value.phone)) return '手机号格式不正确'
   const avatar = form.value.avatar.trim()
-  if (avatar && !/^(https?:\/\/|\/)/i.test(avatar)) return '头像地址需为 http(s) 链接或以 / 开头的站内路径'
+  if (avatar && !/^(https?:\/\/|\/|data:image\/)/i.test(avatar)) return '头像格式不正确，请重新粘贴或选择图片'
+  if (avatar.startsWith('data:image/') && avatar.length > 2_000_000) return '头像图片过大，请重新选择'
   return ''
 }
 
@@ -106,6 +246,8 @@ async function save() {
     fillForm(user)
     updateUser(user)
     editMode.value = false
+    avatarTip.value = ''
+    await nextTick()
     message.value = '资料已保存'
   } catch (error) {
     errorMessage.value = error.userMessage || '保存失败，请稍后重试'
@@ -128,7 +270,16 @@ function handleLogout() {
       <aside class="auth-brand">
         <p class="brand-kicker">MY PROFILE</p>
 
-        <div class="avatar" aria-hidden="true">
+        <div
+          class="avatar"
+          :class="{ 'avatar-editable': editMode }"
+          :role="editMode ? 'button' : undefined"
+          :tabindex="editMode ? 0 : undefined"
+          :aria-hidden="editMode ? undefined : 'true'"
+          :aria-label="editMode ? '更换头像' : undefined"
+          @click="editMode && pickAvatar()"
+          @keydown.enter.prevent="editMode && pickAvatar()"
+        >
           <img
             v-if="form.avatar && !avatarError"
             :src="form.avatar"
@@ -136,6 +287,7 @@ function handleLogout() {
             @error="avatarError = true"
           />
           <UserRound v-else :size="30" />
+          <span v-if="editMode" class="avatar-overlay">更换</span>
         </div>
 
         <h1 class="profile-name">{{ form.nickname || auth.user?.username || '未登录' }}</h1>
@@ -178,17 +330,53 @@ function handleLogout() {
         <form class="login-form" novalidate @submit.prevent="save">
           <div class="profile-grid">
             <div class="login-field full">
-              <label for="profile-avatar">头像地址</label>
-              <div class="input-shell" :class="{ readonly: !editMode }">
-                <input
-                  id="profile-avatar"
-                  v-model="form.avatar"
-                  type="url"
-                  maxlength="255"
-                  placeholder="选填，http(s) 图片链接或站内路径"
-                  :disabled="!editMode || submitting"
-                />
+              <label>头像</label>
+              <div
+                ref="avatarZone"
+                class="avatar-paste-zone"
+                :class="{ active: editMode, processing: avatarProcessing }"
+                role="group"
+                tabindex="0"
+                :aria-label="editMode ? '粘贴或选择头像图片' : '编辑资料后更换头像'"
+                @click="handleAvatarZoneClick"
+                @keydown.enter.prevent="editMode ? pickAvatar() : startEdit()"
+                @dragover.prevent
+                @drop.prevent="handleAvatarDrop"
+              >
+                <div class="avatar-paste-icon" aria-hidden="true">
+                  <ImagePlus :size="24" />
+                </div>
+                <div class="avatar-paste-copy">
+                  <strong>{{ editMode ? '复制照片后按 Ctrl+V 粘贴' : '点击“编辑资料”后更换头像' }}</strong>
+                  <span>也可以点右侧按钮选择图片；支持 JPG / PNG / WebP，自动裁剪为正方形</span>
+                </div>
+                <div v-if="editMode" class="avatar-paste-actions">
+                  <button
+                    type="button"
+                    class="avatar-link"
+                    :disabled="avatarProcessing"
+                    @click.stop="pickAvatar"
+                  >
+                    <ImagePlus :size="14" aria-hidden="true" />选择图片
+                  </button>
+                  <button
+                    type="button"
+                    class="avatar-link"
+                    :disabled="avatarProcessing"
+                    @click.stop="pasteAvatarFromClipboard"
+                  >
+                    <ClipboardPaste :size="14" aria-hidden="true" />粘贴照片
+                  </button>
+                </div>
               </div>
+              <input
+                ref="avatarInput"
+                class="avatar-file-input"
+                type="file"
+                accept="image/*"
+                @change="handleAvatarFileChange"
+              />
+              <p v-if="avatarTip" class="avatar-tip" role="status">{{ avatarTip }}</p>
             </div>
 
             <div class="login-field">
@@ -326,6 +514,7 @@ function handleLogout() {
 }
 
 .avatar {
+  position: relative;
   width: 64px;
   height: 64px;
   display: flex;
@@ -341,6 +530,135 @@ function handleLogout() {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.avatar-editable {
+  cursor: pointer;
+}
+
+.avatar-editable:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.avatar-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3px 0;
+  background: rgba(2, 13, 62, 0.72);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.avatar-paste-zone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.avatar-paste-zone:hover {
+  border-color: var(--color-brand);
+}
+
+.avatar-paste-zone.active {
+  border-color: var(--color-brand);
+  background: color-mix(in oklab, var(--color-brand) 5%, white);
+}
+
+.avatar-paste-zone:focus-visible {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 16%, transparent);
+}
+
+.avatar-paste-zone.processing {
+  opacity: 0.7;
+}
+
+.avatar-paste-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--color-brand) 10%, white);
+  color: var(--color-brand);
+}
+
+.avatar-paste-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.avatar-paste-copy strong {
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.avatar-paste-copy span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.avatar-paste-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.avatar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.avatar-link:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  background: color-mix(in oklab, var(--color-brand) 7%, white);
+}
+
+.avatar-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.avatar-file-input {
+  display: none;
+}
+
+.avatar-tip {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .profile-name {
@@ -589,6 +907,17 @@ function handleLogout() {
 
   .profile-grid {
     grid-template-columns: 1fr;
+  }
+
+  .avatar-paste-zone {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .avatar-paste-actions {
+    flex-direction: row;
+    width: 100%;
+    padding-left: 60px;
   }
 
   .logout-button {

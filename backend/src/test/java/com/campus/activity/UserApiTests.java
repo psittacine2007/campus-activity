@@ -150,12 +150,12 @@ class UserApiTests {
                                   "email":"new-tom@example.com",
                                   "phone":"13800138111",
                                   "bio":"更新后的简介",
-                                  "avatar":"/images/avatar.png"
+                                  "avatar":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.nickname", is("汤姆猫")))
-                .andExpect(jsonPath("$.data.avatar", is("/images/avatar.png")));
+                .andExpect(jsonPath("$.data.avatar", is("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")));
 
         mockMvc.perform(get("/api/users/me").header("Authorization", bearerForUser(1)))
                 .andExpect(status().isOk())

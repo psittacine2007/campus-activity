@@ -11,7 +11,7 @@ CREATE TABLE users (
     email VARCHAR(100),
     phone VARCHAR(20),
     bio VARCHAR(255),
-    avatar VARCHAR(255),
+    avatar CLOB,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

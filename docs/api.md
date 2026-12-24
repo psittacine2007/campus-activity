@@ -229,16 +229,19 @@ Content-Type: application/json
 | email | string | 邮箱格式，≤ 100 |
 | phone | string | `^1[3-9]\d{9}$` |
 | bio | string | ≤ 255 字符 |
-| avatar | string | ≤ 255 字符 |
+| avatar | string | 支持 http(s) 链接、站内路径或 `data:image/...;base64,...`；≤ 2,000,000 字符 |
 
 ```json
 {
   "nickname": "汤姆猫",
   "email": "tom@example.com",
   "phone": "13800138000",
-  "bio": "华东师大软件工程"
+  "bio": "华东师大软件工程",
+  "avatar": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD..."
 }
 ```
+
+前端在个人中心支持复制照片后按 Ctrl+V 粘贴、拖拽或点选图片，先压缩为 512×512 的 JPEG data URL 再提交；头像字段因此由 `VARCHAR(255)` 调整为 `MEDIUMTEXT`。
 
 **成功响应 200**
 
@@ -404,7 +407,7 @@ CREATE TABLE users (
   email      VARCHAR(100),
   phone      VARCHAR(20),
   bio        VARCHAR(255),
-  avatar     VARCHAR(255),
+  avatar     MEDIUMTEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```

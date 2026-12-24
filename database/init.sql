@@ -31,9 +31,12 @@ CREATE TABLE IF NOT EXISTS users (
   email      VARCHAR(100)                     COMMENT '邮箱',
   phone      VARCHAR(20)                      COMMENT '手机号',
   bio        VARCHAR(255)                     COMMENT '个人简介',
-  avatar     VARCHAR(255)                     COMMENT '头像地址',
+  avatar     MEDIUMTEXT                       COMMENT '头像：URL 或 data:image base64',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 兼容旧库：头像改为 MEDIUMTEXT，支持前端粘贴图片后保存的 base64 数据
+ALTER TABLE users MODIFY COLUMN avatar MEDIUMTEXT COMMENT '头像：URL 或 data:image base64';
 
 -- 默认测试账号：tom / 123456
 INSERT INTO users (username, password, nickname, college, email, phone, bio)
@@ -85,7 +88,7 @@ CREATE TABLE IF NOT EXISTS user_activity (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户报名关系表';
 
 -- ============================================================
--- 4. 活动测试数据（甲提供，12 条）
+-- 4. 活动测试数据（甲提供，20 条）
 -- 覆盖 4 种类别、多个学院、upcoming / ongoing / ended 三种状态
 -- 使用相对时间，重复执行后仍保留三种状态
 -- ============================================================
@@ -103,7 +106,15 @@ VALUES
 (9, '校园绿地环保巡查与垃圾分类宣传', '志愿活动', '环境学院', '/images/activities/volunteer-environment.jpg', '南门广场集合', DATE_ADD(NOW(), INTERVAL 10 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 10 DAY), INTERVAL 3 HOUR), '分组开展校园绿地巡查、垃圾分类宣传和环保知识问答，工具由主办方统一提供。', '绿色校园志愿服务队'),
 (10, '草坪音乐夜：校园乐队专场', '社团活动', '艺术学院', '/images/activities/club-music.jpg', '中心草坪', DATE_ADD(NOW(), INTERVAL 1 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 1 DAY), INTERVAL 2 HOUR), '多支校园乐队带来原创与翻唱曲目。请根据天气情况准备坐垫，保持场地整洁。', '大学生艺术团'),
 (11, '校园摄影采风：记录建筑与光影', '社团活动', '艺术学院', '/images/activities/club-photo.jpg', '老教学楼前集合', DATE_SUB(NOW(), INTERVAL 30 MINUTE), DATE_ADD(NOW(), INTERVAL 90 MINUTE), '由摄影社带队探索校园建筑构图和光影变化，手机或相机均可参加。', '校园摄影社'),
-(12, '机器人社团开放日与巡线小车体验', '社团活动', '自动化学院', '/images/activities/club-robot.jpg', '创新实验楼 B101', DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 21 DAY), INTERVAL 3 HOUR), '展示社团机器人项目，提供巡线小车搭建和基础编程体验，欢迎零基础同学参加。', '机器人创新协会')
+(12, '机器人社团开放日与巡线小车体验', '社团活动', '自动化学院', '/images/activities/club-robot.jpg', '创新实验楼 B101', DATE_ADD(NOW(), INTERVAL 21 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 21 DAY), INTERVAL 3 HOUR), '展示社团机器人项目，提供巡线小车搭建和基础编程体验，欢迎零基础同学参加。', '机器人创新协会'),
+(13, '数学建模竞赛校内培训', '学术讲座', '理学院', '/images/activities/lecture-math.jpg', '理科楼 B201', DATE_ADD(NOW(), INTERVAL 4 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 4 DAY), INTERVAL 150 MINUTE), '面向准备参加全国大学生数学建模竞赛的同学，讲解赛题分析、模型选择、论文写作和团队分工，并安排往届优秀论文复盘。', '理学院数学建模协会'),
+(14, 'CTF 网络安全攻防入门', '学术讲座', '计算机学院', '/images/activities/lecture-cyber.jpg', '信息安全实验室 A305', DATE_ADD(NOW(), INTERVAL 8 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 8 DAY), INTERVAL 3 HOUR), '从 Web 安全、二进制基础和密码学入门，结合靶场演示常见漏洞与防护思路。适合零基础但对网络安全感兴趣的同学。', '计算机学院网络安全协会'),
+(15, '校园足球友谊赛', '文体活动', '体育学院', '/images/activities/sports-soccer.jpg', '东区足球场', DATE_ADD(NOW(), INTERVAL 1 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 1 DAY), INTERVAL 2 HOUR), '以学院为单位组队进行 8 人制友谊赛，请提前热身、穿运动鞋并自备饮水。', '校足球协会'),
+(16, '乒乓球新生挑战赛', '文体活动', '体育学院', '/images/activities/sports-pingpong.jpg', '综合体育馆一层', DATE_ADD(NOW(), INTERVAL 6 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 6 DAY), INTERVAL 2 HOUR), '面向新生的乒乓球单打挑战赛，设男子组和女子组，现场提供比赛用球，球拍建议自带。', '乒乓球社团'),
+(17, '周末社区支教志愿活动', '志愿活动', '教育学院', '/images/activities/volunteer-teaching.jpg', '阳光社区活动中心', DATE_ADD(NOW(), INTERVAL 9 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 9 DAY), INTERVAL 3 HOUR), '为社区小朋友提供作业辅导、阅读陪伴和趣味科普，报名后可选择教学或助教岗位。', '教育学院青年志愿者协会'),
+(18, '流浪动物救助站义工日', '志愿活动', '生命科学学院', '/images/activities/volunteer-animal.jpg', '城南流浪动物救助站', DATE_ADD(NOW(), INTERVAL 12 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 12 DAY), INTERVAL 4 HOUR), '协助救助站清洁犬舍、准备食物、陪伴动物，并宣传领养代替购买。请穿耐脏衣物，听从现场安排。', '生命科学学院动物保护协会'),
+(19, '校园辩论赛：AI 时代的独立思考', '社团活动', '人文学院', '/images/activities/club-debate.jpg', '人文楼报告厅', DATE_ADD(NOW(), INTERVAL 15 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 15 DAY), INTERVAL 150 MINUTE), '围绕“AI 时代更需要独立思考吗”展开正反方辩论，设置开篇立论、自由辩论和观众提问环节。', '校辩论社'),
+(20, '话剧社年度公演《青春之歌》', '社团活动', '艺术学院', '/images/activities/club-drama.jpg', '大学生活动中心剧场', DATE_ADD(NOW(), INTERVAL 18 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 18 DAY), INTERVAL 3 HOUR), '话剧社年度公演，讲述一群大学生在校园里寻找方向的故事。演出结束后设置演员交流环节。', '大学生话剧社')
 ON DUPLICATE KEY UPDATE
   title = VALUES(title),
   category = VALUES(category),
