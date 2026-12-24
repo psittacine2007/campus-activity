@@ -2,6 +2,7 @@ package com.campus.activity.service;
 
 import com.campus.activity.common.BusinessException;
 import com.campus.activity.dto.ActivityQuery;
+import com.campus.activity.dto.ActivitySaveRequest;
 import com.campus.activity.dto.ActivityResponse;
 import com.campus.activity.entity.Activity;
 import com.campus.activity.entity.ActivityStatus;
@@ -20,6 +21,7 @@ import java.util.Set;
 public class ActivityService {
     private static final Set<String> ALLOWED_STATUS = Set.of("upcoming", "ongoing", "ended");
     private static final Set<String> ALLOWED_SORT = Set.of("time", "hot");
+    private static final Set<String> ALLOWED_CATEGORIES = Set.of("学术讲座", "文体活动", "志愿活动", "社团活动");
 
     private final ActivityMapper activityMapper;
     private final UserActivityMapper userActivityMapper;
@@ -76,6 +78,62 @@ public class ActivityService {
             throw BusinessException.badRequest("未报名该活动");
         }
         return true;
+    }
+
+public List<ActivityResponse> adminList() {
+        ActivityQuery query = new ActivityQuery();
+        normalizeQuery(query);
+        LocalDateTime now = LocalDateTime.now();
+        return activityMapper.selectList(query, null).stream()
+                .map(activity -> ActivityResponse.from(activity, now))
+                .toList();
+    }
+
+    @Transactional
+    public ActivityResponse create(ActivitySaveRequest req) {
+        validateSaveRequest(req);
+        Activity activity = new Activity();
+        applySaveRequest(activity, req);
+        activityMapper.insert(activity);
+        return ActivityResponse.from(activityMapper.selectById(activity.getId(), null), LocalDateTime.now());
+    }
+
+    @Transactional
+    public ActivityResponse update(Long id, ActivitySaveRequest req) {
+        validateSaveRequest(req);
+        Activity activity = getActivityOrThrow(id, null);
+        applySaveRequest(activity, req);
+        activityMapper.update(activity);
+        return ActivityResponse.from(activityMapper.selectById(id, null), LocalDateTime.now());
+    }
+
+    @Transactional
+    public boolean delete(Long id) {
+        getActivityOrThrow(id, null);
+        activityMapper.deleteById(id);
+        return true;
+    }
+
+    private void validateSaveRequest(ActivitySaveRequest req) {
+        String category = trimToNull(req.getCategory());
+        if (!ALLOWED_CATEGORIES.contains(category)) {
+            throw BusinessException.badRequest("活动类别不正确");
+        }
+        if (!req.getEndTime().isAfter(req.getStartTime())) {
+            throw BusinessException.badRequest("结束时间必须晚于开始时间");
+        }
+    }
+
+    private void applySaveRequest(Activity activity, ActivitySaveRequest req) {
+        activity.setTitle(req.getTitle().trim());
+        activity.setCategory(req.getCategory().trim());
+        activity.setCollege(trimToNull(req.getCollege()));
+        activity.setImage(trimToNull(req.getImage()));
+        activity.setLocation(req.getLocation().trim());
+        activity.setStartTime(req.getStartTime());
+        activity.setEndTime(req.getEndTime());
+        activity.setDescription(trimToNull(req.getDescription()));
+        activity.setOrganizer(trimToNull(req.getOrganizer()));
     }
 
     private Activity getActivityOrThrow(Long id, Long userId) {
