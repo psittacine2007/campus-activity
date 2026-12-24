@@ -86,4 +86,29 @@
         </where>
         ORDER BY a.start_time ASC, a.id ASC
     </select>
+<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activities
+        (title, category, college, image, location, start_time, end_time, description, organizer)
+        VALUES
+        (#{title}, #{category}, #{college}, #{image}, #{location},
+         #{startTime}, #{endTime}, #{description}, #{organizer})
+    </insert>
+
+    <update id="update">
+        UPDATE activities
+        SET title = #{title},
+            category = #{category},
+            college = #{college},
+            image = #{image},
+            location = #{location},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            description = #{description},
+            organizer = #{organizer}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM activities WHERE id = #{id}
+    </delete>
 </mapper>

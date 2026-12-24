@@ -45,7 +45,7 @@ Authorization: Bearer <token>
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| code | int | 200 成功；400 参数/业务错误；401 未登录 |
+| code | int | 200 成功；400 参数/业务错误；401 未登录；403 无权限 |
 | message | string | 提示文案，可直接展示给用户 |
 | data | any | 业务数据，失败时为 null |
 
@@ -56,6 +56,7 @@ Authorization: Bearer <token>
 | 200 | 成功 | `{code:200, message:"ok", data:...}` |
 | 400 | 参数校验失败、业务错误（用户名已存在、密码错误） | `{code:400, message:"...", data:null}` |
 | 401 | 未带 token / token 无效或过期 | `{code:401, message:"未登录", data:null}` |
+| 403 | 已登录但没有管理员权限 | `{code:403, message:"需要管理员权限", data:null}` |
 | 404 | 资源不存在 | `{code:404, message:"活动不存在", data:null}` |
 
 > 前端拦截器建议：`401` → 清掉本地 token 并跳登录页；其他 → 用 `message` 弹提示。
@@ -256,7 +257,7 @@ Content-Type: application/json
 |---|---|---|
 | 手机号格式错误 | 400 | 手机号格式不正确 |
 | 邮箱格式错误 | 400 | 邮箱格式不正确 |
-| token 无效 | 401 | 登录已过期，请重新登录 |
+| token 无效或过期 | 401 | 未登录 |
 
 > 修改接口的 userId **只从 token 解析**，请求体里传 id 会被忽略，不存在越权改他人资料的可能。
 
@@ -390,6 +391,71 @@ Authorization: Bearer <token>
 
 ---
 
+### 3.6 管理员活动列表
+
+```
+GET /api/admin/activities
+Authorization: Bearer <token>
+```
+
+- 仅管理员可访问；未登录 `401`，普通用户 `403`
+- 返回全部活动（含即将开始 / 进行中 / 已结束），字段与活动对象一致，包含 `status`、`joinCount`
+
+**成功响应 200**
+
+```json
+{ "code": 200, "message": "ok", "data": [ { "id": 1, "title": "...", "status": "upcoming", "...": "..." } ] }
+```
+
+### 3.7 管理员新增活动
+
+```
+POST /api/admin/activities
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+**请求体**
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| title | string | ✅ | 最多 100 字符 |
+| category | string | ✅ | 学术讲座 / 文体活动 / 志愿活动 / 社团活动 |
+| college | string | | 主办学院 |
+| image | string | | 活动封面路径 |
+| location | string | ✅ | 最多 100 字符 |
+| startTime | string | ✅ | ISO-8601，例如 `2026-12-24T14:00:00` |
+| endTime | string | ✅ | 必须晚于 `startTime` |
+| description | string | | 最多 2000 字符 |
+| organizer | string | | 主办方 |
+
+**成功响应 200**：`message` 为 `活动已创建`，`data` 为新活动对象，`status` 按当前时间自动计算。
+
+### 3.8 管理员编辑活动
+
+```
+PUT /api/admin/activities/{id}
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+- 请求体字段与新增一致；会整体更新标题、类别、学院、图片、地点、时间、简介、主办方
+- 修改开始/结束时间后，`upcoming / ongoing / ended` 自动重新计算
+- 不影响已有报名记录，`joinCount` 保持
+- 成功 `message` 为 `活动已更新`；活动不存在返回 `404 活动不存在`
+
+### 3.9 管理员删除活动
+
+```
+DELETE /api/admin/activities/{id}
+Authorization: Bearer <token>
+```
+
+- 成功 `message` 为 `活动已删除`，`data` 为 `true`
+- 外键 `ON DELETE CASCADE` 会同时删除该活动的报名记录
+- 活动不存在返回 `404 活动不存在`
+
+> 管理员账号已内置：`admin / 123456`。登录后返回的 user 带 `role` 字段，前端据此显示「活动管理」入口。
 ## 四、数据模型
 
 ### 4.1 users（乙）
@@ -399,6 +465,7 @@ CREATE TABLE users (
   id         INT PRIMARY KEY AUTO_INCREMENT,
   username   VARCHAR(50)  NOT NULL UNIQUE,
   password   VARCHAR(100) NOT NULL,           -- BCrypt 密文
+  role       VARCHAR(20)  NOT NULL DEFAULT 'user', -- user / admin
   nickname   VARCHAR(50),
   college    VARCHAR(50),
   email      VARCHAR(100),

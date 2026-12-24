@@ -8,6 +8,7 @@ public class User {
     private Integer id;
     private String username;
     private String password;
+    private String role;
     private String nickname;
     private String college;
     private String email;
@@ -25,6 +26,9 @@ public class User {
     @JsonIgnore
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 
     public String getNickname() { return nickname; }
     public void setNickname(String nickname) { this.nickname = nickname; }

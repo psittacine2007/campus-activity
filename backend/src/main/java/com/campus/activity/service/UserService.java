@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserService {
 
+    private static final String ROLE_ADMIN = "admin";
+
     private final UserMapper userMapper;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -35,6 +37,7 @@ public class UserService {
         User user = new User();
         user.setUsername(req.getUsername());
         user.setPassword(encoder.encode(req.getPassword()));
+        user.setRole("user");
         user.setNickname(req.getNickname() == null ? req.getUsername() : req.getNickname());
         user.setCollege(req.getCollege());
         user.setEmail(normalize(req.getEmail()));
@@ -73,6 +76,21 @@ public class UserService {
         user.setPassword(null);
         return user;
     }
+/** 管理员接口的统一权限校验：未登录 401，普通用户 403。 */
+    public User requireAdmin(Long userId) {
+        if (userId == null) {
+            throw BusinessException.unauthorized();
+        }
+        User user = userMapper.findById(userId.intValue());
+        if (user == null) {
+            throw BusinessException.notFound("用户不存在");
+        }
+        if (!ROLE_ADMIN.equals(user.getRole())) {
+            throw BusinessException.forbidden("需要管理员权限");
+        }
+        return user;
+    }
+
     /** 去空格，空字符串转 null，便于前端用空串清空字段 */
     private String normalize(String value) {
         if (value == null) {

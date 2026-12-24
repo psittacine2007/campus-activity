@@ -50,8 +50,8 @@ campus-activity/
 │  │  ├─ auth/                  @CurrentUser 注解、JWT 解析、参数解析器
 │  │  ├─ common/                ApiResponse、BusinessException、全局异常处理
 │  │  ├─ config/                WebConfig（跨域 + 参数解析器）
-│  │  ├─ controller/            ActivityController、AuthController、UserController
-│  │  ├─ dto/                   ActivityQuery/ActivityResponse、登录注册 DTO
+│  │  ├─ controller/            ActivityController、AuthController、UserController、AdminActivityController
+│  │  ├─ dto/                   ActivityQuery/ActivityResponse/ActivitySaveRequest、登录注册 DTO
 │  │  ├─ entity/                Activity、ActivityStatus、UserActivity、User
 │  │  ├─ mapper/                ActivityMapper、UserActivityMapper、UserMapper
 │  │  ├─ service/               ActivityService、UserService
@@ -60,7 +60,7 @@ campus-activity/
 │  │  ├─ application.yml
 │  │  ├─ application-example.yml
 │  │  └─ mapper/ActivityMapper.xml
-│  └─ src/test/                 20 项接口自动化测试（活动 13 + 用户 7，H2 内存库）
+│  └─ src/test/                 28 项接口自动化测试（活动 13 + 管理员 8 + 用户 7，H2 内存库）
 ├─ frontend/                     Vue 3 前端
 │  └─ src/
 │     ├─ api/                   request.js（Axios 封装）、auth.js、activity.js
@@ -181,6 +181,7 @@ npm run dev
 | 用户名 | 密码 |
 |---|---|
 | tom | 123456 |
+| admin | 123456 |
 
 ---
 
@@ -201,6 +202,13 @@ npm run dev
 - 详情：活动信息、当前状态、`joined`、`joinCount`
 - 报名 / 取消报名：JWT 识别用户、禁止重复报名、已结束活动禁止报名
 - 我的活动：按状态筛选、列表 / 月历切换、显示报名时间
+
+**管理后台（乙）**
+
+- 管理员账号登录后可见「活动管理」入口，普通用户不可见
+- 活动列表、新增、编辑（标题/类别/学院/封面/地点/开始结束时间/简介/主办方）、删除
+- 修改时间后活动状态自动重新计算；删除活动级联删除报名记录
+- 接口权限：未登录 401，普通用户 403
 
 **扩展功能（共同）**
 
@@ -225,6 +233,7 @@ npm run dev
 - 通用约定（认证方式、统一响应、状态码、时间格式）
 - 用户模块 4 个接口
 - 活动模块 5 个接口
+- 管理员活动模块 4 个接口
 - 三张表的 DDL 与字段说明
 - 前端对接约定（token 键名、拦截器示例）
 - 扩展功能说明
@@ -238,9 +247,9 @@ npm run dev
 .\mvnw.cmd test
 ```
 
-当前结果：`Tests run: 20, Failures: 0, Errors: 0`
+当前结果：`Tests run: 28, Failures: 0, Errors: 0`
 
-测试基于 H2 内存数据库 + MockMvc：活动接口 13 项，覆盖列表筛选、详情、报名、取消报名、未登录 401 等；用户接口 7 项，覆盖注册字段保存、仅填必填字段、重复用户名、邮箱手机号校验、资料修改、未登录访问等。
+测试基于 H2 内存数据库 + MockMvc：活动接口 13 项，覆盖列表筛选、详情、报名、取消报名、未登录 401 等；管理员接口 8 项，覆盖权限（401/403）、管理列表、新增、参数校验、编辑（含日期与状态重算）、删除级联；用户接口 7 项，覆盖注册字段保存、仅填必填字段、重复用户名、邮箱手机号校验、资料修改、未登录访问等。
 
 ---
 

@@ -11,5 +11,11 @@ public interface ActivityMapper {
 
     Activity selectById(@Param("id") Long id, @Param("userId") Long userId);
 
-    List<Activity> selectMyActivities(@Param("userId") Long userId, @Param("status") String status);
+List<Activity> selectMyActivities(@Param("userId") Long userId, @Param("status") String status);
+
+    void insert(Activity activity);
+
+    int update(Activity activity);
+
+    int deleteById(@Param("id") Long id);
 }
