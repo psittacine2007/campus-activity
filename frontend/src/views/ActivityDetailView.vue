@@ -195,3 +195,215 @@ useAutoRefresh(refreshDetail)
     </template>
   </div>
 </template>
+<style scoped>
+.detail-page {
+  padding-block: 32px 48px;
+}
+
+.back-link {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--color-brand);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.detail-heading {
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.detail-heading h1 {
+  font-size: clamp(30px, 3.2vw, 42px);
+  overflow-wrap: anywhere;
+}
+
+.detail-heading > p {
+  max-width: 28ch;
+  margin-bottom: 2px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.detail-heading .card-labels {
+  margin-bottom: 10px;
+}
+
+.detail-layout {
+  align-items: stretch;
+}
+
+.detail-image-wrap {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  overflow: hidden;
+  background: var(--primitive-gray-50);
+  border-right: 1px solid var(--color-border);
+}
+
+.detail-image-wrap::before {
+  display: none;
+}
+
+.detail-image {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center;
+  background: var(--primitive-gray-50);
+}
+
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+}
+
+.detail-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-info-title {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.detail-info-count {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.detail-info-count strong {
+  color: var(--color-brand);
+  font-size: 18px;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  margin: 0;
+}
+
+.detail-list > div {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-list > div:last-child {
+  grid-column: 1 / -1;
+  border-bottom: 0;
+}
+
+.detail-list dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detail-list dd {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.join-panel {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.join-button {
+  width: 100%;
+  min-height: 50px;
+}
+
+.description-section {
+  max-width: none;
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.description-heading .section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.description-heading .section-kicker::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--color-accent);
+}
+
+.description-heading h2 {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 26px;
+}
+
+.detail-page .description-section .description-text {
+  margin: 14px 0 0;
+  max-width: 80ch;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+@media (max-width: 1024px) {
+  .detail-image-wrap {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .detail-heading h1 {
+    font-size: 30px;
+  }
+
+  .detail-list {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-list > div:last-child {
+    grid-column: auto;
+  }
+
+  .description-section {
+    padding: 18px;
+  }
+}
+</style>
