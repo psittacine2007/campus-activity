@@ -425,7 +425,7 @@ Content-Type: application/json
 | title | string | ✅ | 最多 100 字符 |
 | category | string | ✅ | 学术讲座 / 文体活动 / 志愿活动 / 社团活动 |
 | college | string | | 主办学院 |
-| image | string | | 活动封面路径 |
+| image | string | | 活动封面路径，可先调用 3.10 上传封面后填入 |
 | location | string | ✅ | 最多 100 字符 |
 | startTime | string | ✅ | ISO-8601，例如 `2026-12-24T14:00:00` |
 | endTime | string | ✅ | 必须晚于 `startTime` |
@@ -459,6 +459,29 @@ Authorization: Bearer <token>
 - 活动不存在返回 `404 活动不存在`
 
 > 管理员账号已内置：`admin / 123456`。登录后返回的 user 带 `role` 字段，前端据此显示「活动管理」入口。
+
+### 3.10 管理员上传活动封面
+
+```
+POST /api/admin/activities/upload
+Authorization: Bearer <token>
+Content-Type: multipart/form-data
+```
+
+- 表单字段：`file`（JPG / PNG / WebP / GIF，单张不超过 8MB）
+- 仅管理员可调用；未登录 `401`，普通用户 `403`
+- 文件保存到 `app.upload.dir/activities/`，默认是项目根目录下的 `uploads/activities/`
+- 成功响应 `data` 为上传后的站内路径，例如 `/uploads/activities/<uuid>.jpg`，可直接作为活动 `image` 提交
+- 通过 `/uploads/**` 静态访问；Vite 开发服务器已把 `/uploads` 代理到 8080
+
+```json
+{
+  "code": 200,
+  "message": "封面上传成功",
+  "data": "/uploads/activities/3f8c2a1b9d7e4c6f8a1b2c3d4e5f6a7b.jpg"
+}
+```
+
 ## 四、数据模型
 
 ### 4.1 users（乙）

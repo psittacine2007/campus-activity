@@ -6,17 +6,18 @@ import {
   Check,
   CheckCircle2,
   CirclePlus,
+  ImagePlus,
   Pencil,
   RefreshCw,
   Trash2,
+  Upload,
   X
 } from 'lucide-vue-next'
-import { createActivity, deleteActivity, getAdminActivities, updateActivity } from '../api/admin.js'
+import { createActivity, deleteActivity, getAdminActivities, updateActivity, uploadActivityCover } from '../api/admin.js'
 import { CATEGORY_OPTIONS, COLLEGE_OPTIONS, statusMeta } from '../utils/activity.js'
 import { useAutoRefresh } from '../utils/autoRefresh.js'
 
 const router = useRouter()
-const FALLBACK_COVER = '/images/activities/lecture-ai.jpg'
 
 const activities = ref([])
 const loading = ref(true)
@@ -27,12 +28,10 @@ const editingId = ref(null)
 const submitting = ref(false)
 const deletingId = ref(null)
 const formError = ref('')
+const coverInput = ref(null)
+const uploadingCover = ref(false)
 
 const formTitle = computed(() => (editingId.value ? '编辑活动' : '新增活动'))
-const coverOptions = computed(() => {
-  const images = activities.value.map((activity) => activity.image).filter(Boolean)
-  return [...new Set(images)]
-})
 const form = ref(emptyForm())
 
 function emptyForm() {
@@ -40,7 +39,7 @@ function emptyForm() {
     title: '',
     category: CATEGORY_OPTIONS[0],
     college: COLLEGE_OPTIONS[0],
-    image: FALLBACK_COVER,
+    image: '',
     location: '',
     startTime: '',
     endTime: '',
@@ -86,10 +85,7 @@ async function loadAdminActivities({ silent = false } = {}) {
 
 function openCreate() {
   editingId.value = null
-  form.value = {
-    ...emptyForm(),
-    image: coverOptions.value[0] || FALLBACK_COVER
-  }
+  form.value = emptyForm()
   formError.value = ''
   message.value = ''
   errorMessage.value = ''
@@ -116,10 +112,38 @@ function openEdit(activity) {
 }
 
 function closeForm() {
-  if (submitting.value) return
+  if (submitting.value || uploadingCover.value) return
   formOpen.value = false
   formError.value = ''
   editingId.value = null
+}
+
+function chooseCover() {
+  if (submitting.value || uploadingCover.value) return
+  coverInput.value?.click()
+}
+
+async function handleCoverChange(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    formError.value = '请选择图片文件'
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    formError.value = '封面图片不能超过 8MB'
+    return
+  }
+  uploadingCover.value = true
+  formError.value = ''
+  try {
+    form.value.image = await uploadActivityCover(file)
+  } catch (error) {
+    formError.value = error.userMessage || '封面上传失败，请稍后重试'
+  } finally {
+    uploadingCover.value = false
+  }
 }
 
 function validateForm() {
@@ -135,6 +159,7 @@ function validateForm() {
 }
 
 async function handleSubmit() {
+  if (submitting.value || uploadingCover.value) return
   formError.value = ''
   message.value = ''
   errorMessage.value = ''
@@ -349,7 +374,7 @@ useAutoRefresh(() => {
             type="button"
             class="admin-close"
             aria-label="关闭"
-            :disabled="submitting"
+            :disabled="submitting || uploadingCover"
             @click="closeForm"
           >
             <X :size="22" aria-hidden="true" />
@@ -433,25 +458,38 @@ useAutoRefresh(() => {
           </div>
 
           <div class="admin-field full">
-            <label for="admin-image">封面图片路径</label>
-            <input
-              id="admin-image"
-              v-model="form.image"
-              type="text"
-              maxlength="255"
-              list="admin-cover-options"
-              placeholder="/images/activities/lecture-ai.jpg"
-              :disabled="submitting"
-            />
-            <datalist id="admin-cover-options">
-              <option v-for="src in coverOptions" :key="src" :value="src"></option>
-            </datalist>
-            <p class="admin-hint">
-              没有文件上传接口，请填写 public 下的图片路径；可点击输入框从已有封面中选择。
-            </p>
-            <div v-if="form.image" class="admin-cover-preview">
-              <img :src="form.image" alt="封面预览" />
+            <label>封面图片</label>
+            <div class="admin-cover-upload">
+              <div v-if="form.image" class="admin-cover-preview">
+                <img :src="form.image" alt="封面预览" />
+              </div>
+              <div v-else class="admin-cover-placeholder" aria-label="封面待设置">
+                <ImagePlus :size="22" aria-hidden="true" />
+                <span>封面待设置</span>
+              </div>
+              <div class="admin-cover-upload-actions">
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  :disabled="uploadingCover || submitting"
+                  @click="chooseCover"
+                >
+                  <Upload :size="16" aria-hidden="true" />
+                  {{ uploadingCover ? '上传中…' : '从电脑选择图片' }}
+                </button>
+                <p class="admin-hint">
+                  支持 JPG / PNG / WebP / GIF，单张不超过 8MB；上传成功后保存活动生效。
+                </p>
+                <code v-if="form.image" class="admin-cover-path">{{ form.image }}</code>
+              </div>
             </div>
+            <input
+              ref="coverInput"
+              class="admin-file-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              @change="handleCoverChange"
+            />
           </div>
 
           <div class="admin-field full">
@@ -474,12 +512,12 @@ useAutoRefresh(() => {
             <button
               type="button"
               class="button button-outline"
-              :disabled="submitting"
+              :disabled="submitting || uploadingCover"
               @click="closeForm"
             >
               取消
             </button>
-            <button type="submit" class="button button-primary" :disabled="submitting">
+            <button type="submit" class="button button-primary" :disabled="submitting || uploadingCover">
               <span v-if="submitting" class="spinner" aria-hidden="true"></span>
               <Check v-else :size="18" aria-hidden="true" />
               {{ submitting ? '保存中…' : '保存' }}
@@ -754,7 +792,8 @@ useAutoRefresh(() => {
 }
 
 .admin-cover-preview {
-  margin-top: 4px;
+  flex: 0 0 auto;
+  margin-top: 0;
 }
 
 .admin-cover-preview img {
@@ -764,6 +803,57 @@ useAutoRefresh(() => {
   object-fit: cover;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+.admin-cover-placeholder {
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.admin-cover-upload {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.admin-cover-upload-actions {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.admin-cover-upload-actions .button {
+  min-height: 40px;
+}
+
+.admin-cover-path {
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.admin-file-input {
+  display: none;
 }
 
 .admin-form-actions {
@@ -805,6 +895,10 @@ useAutoRefresh(() => {
 
   .admin-form {
     grid-template-columns: 1fr;
+  }
+
+  .admin-cover-upload {
+    flex-direction: column;
   }
 
   .admin-modal-header,

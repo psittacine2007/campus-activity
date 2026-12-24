@@ -4,10 +4,7 @@ import { useAuth } from '../stores/auth.js'
 
 const request = axios.create({
   baseURL: '/api',
-  timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  timeout: 10000
 })
 
 request.interceptors.request.use((config) => {

@@ -18,5 +18,7 @@ mybatis:
 app:
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  upload:
+    dir: target/test-uploads
   jwt:
     secret: campus-activity-test-jwt-secret-with-at-least-32-bytes

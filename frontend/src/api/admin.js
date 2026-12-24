@@ -15,3 +15,9 @@ export function updateActivity(id, payload) {
 export function deleteActivity(id) {
   return request.delete(`/admin/activities/${id}`)
 }
+
+export function uploadActivityCover(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post('/admin/activities/upload', formData)
+}
