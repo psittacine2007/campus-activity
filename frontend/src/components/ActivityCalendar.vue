@@ -152,7 +152,7 @@ watch(visibleMonth, (month) => {
         :class="{
           'other-month': !cell.inMonth,
           today: cell.isToday,
-          'has-events': cell.events.length > 0,
+          'has-active': cell.events.some((event) => event.status !== 'ended'),
           selected: selectedDate === cell.key
         }"
         :aria-label="dayAriaLabel(cell)"
@@ -316,30 +316,30 @@ watch(visibleMonth, (month) => {
   color: var(--color-text-muted);
 }
 
-.calendar-day.has-events {
+.calendar-day.has-active {
   background: color-mix(in oklab, var(--color-accent) 16%, white);
 }
 
-.calendar-day.has-events:hover {
+.calendar-day.has-active:hover {
   background: color-mix(in oklab, var(--color-accent) 26%, white);
 }
 
-.calendar-day.other-month.has-events {
+.calendar-day.other-month.has-active {
   background: color-mix(in oklab, var(--color-accent) 8%, white);
 }
-.calendar-day.has-events {
+.calendar-day.has-active {
   background: color-mix(in oklab, var(--color-accent) 16%, white);
 }
 
-.calendar-day.has-events:hover {
+.calendar-day.has-active:hover {
   background: color-mix(in oklab, var(--color-accent) 26%, white);
 }
 
-.calendar-day.other-month.has-events {
+.calendar-day.other-month.has-active {
   background: color-mix(in oklab, var(--color-accent) 8%, white);
 }
 .calendar-day.selected,
-.calendar-day.selected.has-events {
+.calendar-day.selected.has-active {
   background: color-mix(in oklab, var(--color-accent) 18%, white);
   box-shadow: inset 0 0 0 2px var(--color-brand);
 }
@@ -376,6 +376,10 @@ watch(visibleMonth, (month) => {
   white-space: nowrap;
 }
 
+.calendar-day:not(.has-active) .day-count {
+  background: color-mix(in oklab, var(--color-border) 55%, white);
+  color: var(--color-text-muted);
+}
 .day-events {
   display: grid;
   gap: 4px;
@@ -494,7 +498,11 @@ watch(visibleMonth, (month) => {
   white-space: nowrap;
 }
 
-  .day-events {
+  .calendar-day:not(.has-active) .day-count {
+  background: color-mix(in oklab, var(--color-border) 55%, white);
+  color: var(--color-text-muted);
+}
+.day-events {
     display: none;
   }
 }
