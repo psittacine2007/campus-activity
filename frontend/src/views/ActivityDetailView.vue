@@ -70,9 +70,8 @@ async function handleJoinOrCancel() {
   try {
     if (!wasJoined) {
       const conflict = await findTimeConflict(activity.value)
-      if (conflict && !window.confirm(
-        `该活动与「${conflict.title}」时间重叠（${formatDateTime(conflict.startTime)} 开始），仍要报名吗？`
-      )) {
+      if (conflict) {
+        operationError.value = `该活动与「${conflict.title}」时间重叠（${formatDateTime(conflict.startTime)} 开始），同一时间只能参加一项活动，无法报名。`
         return
       }
     }

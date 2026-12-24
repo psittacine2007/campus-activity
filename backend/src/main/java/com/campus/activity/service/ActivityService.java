@@ -8,6 +8,7 @@ import com.campus.activity.entity.Activity;
 import com.campus.activity.entity.ActivityStatus;
 import com.campus.activity.mapper.ActivityMapper;
 import com.campus.activity.mapper.UserActivityMapper;
+import com.campus.activity.mapper.UserMapper;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +26,14 @@ public class ActivityService {
 
     private final ActivityMapper activityMapper;
     private final UserActivityMapper userActivityMapper;
+    private final UserMapper userMapper;
 
-    public ActivityService(ActivityMapper activityMapper, UserActivityMapper userActivityMapper) {
+    public ActivityService(ActivityMapper activityMapper,
+                           UserActivityMapper userActivityMapper,
+                           UserMapper userMapper) {
         this.activityMapper = activityMapper;
         this.userActivityMapper = userActivityMapper;
+        this.userMapper = userMapper;
     }
 
     public List<ActivityResponse> list(ActivityQuery query, Long userId) {
@@ -53,6 +58,11 @@ public class ActivityService {
 
     @Transactional
     public boolean join(Long activityId, Long userId) {
+        if (userId == null) {
+            throw BusinessException.unauthorized();
+        }
+        // 锁住当前用户，串行化同一用户的并发报名，避免两个时间重叠的活动同时通过校验。
+        userMapper.lockById(userId.intValue());
         Activity activity = getActivityOrThrow(activityId, userId);
         ActivityStatus status = ActivityStatus.from(activity.getStartTime(), activity.getEndTime(), LocalDateTime.now());
         if (status == ActivityStatus.ENDED) {
@@ -60,6 +70,12 @@ public class ActivityService {
         }
         if (userActivityMapper.countByUserAndActivity(userId, activityId) > 0) {
             throw BusinessException.badRequest("已报名该活动");
+        }
+        String conflictTitle = userActivityMapper.findConflictingActivityTitle(userId, activityId);
+        if (conflictTitle != null) {
+            throw BusinessException.badRequest(
+                    "该活动与已报名活动「" + conflictTitle + "」时间冲突，同一时间只能参加一项活动"
+            );
         }
         try {
             userActivityMapper.insert(userId, activityId);

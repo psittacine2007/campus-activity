@@ -153,6 +153,23 @@ class ActivityApiTests {
     }
 
     @Test
+    void shouldRejectJoinWhenTimeConflictsWithExistingRegistration() throws Exception {
+        mockMvc.perform(post("/api/activities/1/join").header("Authorization", USER_ONE))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/activities/2/join").header("Authorization", USER_ONE))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code", is(400)))
+                .andExpect(jsonPath("$.message", is(
+                        "该活动与已报名活动「人工智能前沿讲座」时间冲突，同一时间只能参加一项活动"
+                )));
+
+        // 不同用户不受影响，USER_TWO 可以正常报名活动 2。
+        mockMvc.perform(post("/api/activities/2/join").header("Authorization", USER_TWO))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void shouldCancelJoinAndRejectSecondCancel() throws Exception {
         mockMvc.perform(post("/api/activities/1/join").header("Authorization", USER_ONE))
                 .andExpect(status().isOk());
