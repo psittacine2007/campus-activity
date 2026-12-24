@@ -141,34 +141,34 @@ useAutoRefresh(refreshDetail)
         <section class="detail-info" aria-label="活动基本信息">
           <dl class="detail-list">
             <div>
-              <dt><CalendarClock :size="20" aria-hidden="true" />开始时间</dt>
+              <dt><CalendarClock :size="16" aria-hidden="true" />开始时间</dt>
               <dd>{{ formatFullDateTime(activity.startTime) }}</dd>
             </div>
             <div>
-              <dt><Clock3 :size="20" aria-hidden="true" />结束时间</dt>
+              <dt><Clock3 :size="16" aria-hidden="true" />结束时间</dt>
               <dd>{{ formatFullDateTime(activity.endTime) }}</dd>
             </div>
             <div>
-              <dt><MapPin :size="20" aria-hidden="true" />活动地点</dt>
+              <dt><MapPin :size="16" aria-hidden="true" />活动地点</dt>
               <dd>{{ activity.location }}</dd>
             </div>
             <div>
-              <dt><Building2 :size="20" aria-hidden="true" />主办学院</dt>
+              <dt><Building2 :size="16" aria-hidden="true" />主办学院</dt>
               <dd>{{ activity.college }}</dd>
             </div>
             <div>
-              <dt><UserRound :size="20" aria-hidden="true" />主办方</dt>
+              <dt><UserRound :size="16" aria-hidden="true" />主办方</dt>
               <dd>{{ activity.organizer }}</dd>
             </div>
             <div>
-              <dt><UsersRound :size="20" aria-hidden="true" />报名人数</dt>
+              <dt><UsersRound :size="16" aria-hidden="true" />报名人数</dt>
               <dd>{{ activity.joinCount ?? 0 }} 人</dd>
             </div>
           </dl>
 
           <div class="join-panel">
             <p v-if="activity.joined" class="joined-message">
-              <CheckCircle2 :size="20" aria-hidden="true" />你已参加本场活动
+              <CheckCircle2 :size="16" aria-hidden="true" />你已参加本场活动
             </p>
             <button
               type="button"
@@ -186,10 +186,12 @@ useAutoRefresh(refreshDetail)
         </section>
       </div>
 
-      <section class="description-section">
-        <p class="section-kicker">ABOUT THIS EVENT</p>
-        <h2>活动简介</h2>
-        <p>{{ activity.description }}</p>
+            <section class="description-section">
+        <div class="description-heading">
+          <p class="section-kicker">ABOUT THIS EVENT</p>
+          <h2>活动简介</h2>
+        </div>
+        <p class="description-text">{{ activity.description }}</p>
       </section>
     </template>
   </div>

@@ -63,7 +63,9 @@ const calendarCells = computed(() => {
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7
   const cells = []
 
-  for (let index = 0; index < 42; index += 1) {
+const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const weekCount = Math.ceil((firstWeekday + daysInMonth) / 7)
+  for (let index = 0; index < weekCount * 7; index += 1) {
     const date = new Date(year, month, 1 - firstWeekday + index)
     const key = dayKey(date)
     cells.push({
@@ -211,14 +213,14 @@ watch(visibleMonth, (month) => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
 }
 
 .calendar-toolbar h2 {
   margin: 0;
   color: var(--color-brand);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .calendar-actions {
@@ -263,10 +265,15 @@ watch(visibleMonth, (month) => {
 }
 
 .calendar-weekdays span {
-  padding: 10px 4px;
+  padding: 8px 4px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+}
+
+.calendar-weekdays span:nth-child(6),
+.calendar-weekdays span:nth-child(7) {
+  color: var(--color-brand);
 }
 
 .calendar-weekdays span:nth-child(6),
@@ -281,11 +288,11 @@ watch(visibleMonth, (month) => {
 
 .calendar-day {
   min-width: 0;
-  min-height: 96px;
+  min-height: 78px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
+  gap: 4px;
+  padding: 6px 8px;
   border: 0;
   border-right: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
@@ -372,7 +379,7 @@ watch(visibleMonth, (month) => {
 }
 
 .calendar-day-detail {
-  padding: 16px;
+  padding: 14px 16px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -425,17 +432,35 @@ watch(visibleMonth, (month) => {
 
 @media (max-width: 720px) {
   .calendar-toolbar {
-    padding: 10px;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
 
   .calendar-toolbar h2 {
-    font-size: 18px;
-  }
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 20px;
+}
 
   .calendar-day {
-    min-height: 70px;
-    padding: 4px;
-  }
+  min-width: 0;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  transition: background-color 160ms ease-out;
+}
 
   .day-count {
     font-size: 10px;

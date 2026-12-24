@@ -74,7 +74,7 @@ useAutoRefresh(refreshMyActivities)
 </script>
 
 <template>
-  <div class="container page-container">
+  <div class="container page-container my-activities-page">
     <section class="simple-page-heading">
       <div>
         <p class="section-kicker">MY SCHEDULE</p>
@@ -152,6 +152,17 @@ useAutoRefresh(refreshMyActivities)
 </template>
 
 <style scoped>
+.my-activities-page {
+  padding-block: 32px 56px;
+}
+
+.my-activities-page .simple-page-heading {
+  margin-bottom: 20px;
+}
+
+.my-activities-page .simple-page-heading h1 {
+  font-size: clamp(32px, 3.6vw, 44px);
+}
 .schedule-note {
   display: flex;
   align-items: flex-start;
