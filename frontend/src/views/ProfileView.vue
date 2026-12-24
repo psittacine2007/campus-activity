@@ -314,9 +314,16 @@ function handleLogout() {
           <LogOut :size="16" aria-hidden="true" />退出登录
         </button>
 
-        <div class="brand-deco" aria-hidden="true">
+                <div class="brand-deco" aria-hidden="true">
           <span class="block block-a"></span>
           <span class="block block-b"></span>
+          <span class="block block-c"></span>
+          <span class="particle particle-1"></span>
+          <span class="particle particle-2"></span>
+          <span class="particle particle-3"></span>
+          <span class="particle particle-4"></span>
+          <span class="particle particle-5"></span>
+          <span class="particle particle-6"></span>
         </div>
       </aside>
 
@@ -494,17 +501,30 @@ function handleLogout() {
 /* 左侧 */
 .auth-brand {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 40px 36px 44px;
-    background:
-    radial-gradient(70% 85% at 88% 8%, color-mix(in oklab, var(--primitive-cyan) 12%, transparent) 0%, transparent 58%),
-    radial-gradient(80% 90% at 4% 100%, color-mix(in oklab, var(--primitive-blue) 14%, transparent) 0%, transparent 60%),
-    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 94%, white) 0%, color-mix(in oklab, var(--color-brand) 90%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-cyan)) 100%);
+  background:
+    radial-gradient(85% 70% at 86% 8%, color-mix(in oklab, var(--primitive-cyan) 32%, transparent) 0%, transparent 60%),
+    radial-gradient(80% 80% at 8% 100%, color-mix(in oklab, var(--primitive-coral) 24%, transparent) 0%, transparent 62%),
+    radial-gradient(70% 60% at 100% 96%, color-mix(in oklab, var(--color-accent) 20%, transparent) 0%, transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, white) 0%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 82%, var(--primitive-cyan)) 100%);
   color: #fff;
 }
 
+.auth-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  pointer-events: none;
+}
 .brand-kicker {
   margin-bottom: 26px;
   color: var(--color-accent);
@@ -521,8 +541,10 @@ function handleLogout() {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border-radius: 12px;
   background: var(--color-accent);
   color: var(--color-brand);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-accent) 18%, transparent);
   margin-bottom: 18px;
 }
 
@@ -730,11 +752,9 @@ function handleLogout() {
 
 .brand-deco {
   position: absolute;
-  right: -30px;
-  top: -30px;
-  width: 140px;
-  height: 140px;
-  opacity: 0.5;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -744,21 +764,59 @@ function handleLogout() {
 }
 
 .block-a {
-  right: 0;
-  top: 0;
-  width: 80px;
-  height: 80px;
-  background: var(--color-accent);
+  right: -48px;
+  bottom: -52px;
+  width: 190px;
+  height: 190px;
+  border-radius: 28px;
+  background: color-mix(in oklab, var(--color-accent) 85%, white);
+  opacity: 0.5;
+  transform: rotate(-12deg);
 }
 
 .block-b {
-  right: 62px;
-  top: 62px;
-  width: 34px;
-  height: 34px;
+  right: 54px;
+  bottom: 138px;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
   background: var(--color-info);
+  opacity: 0.55;
+  transform: rotate(10deg);
 }
 
+.block-c {
+  right: 24px;
+  top: 36px;
+  width: 52px;
+  height: 52px;
+  border: 5px solid color-mix(in oklab, var(--color-accent) 80%, white);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.65;
+  animation: profile-float 7s ease-in-out infinite alternate;
+}
+
+.particle-1 { top: 24%; left: 12%; width: 8px; height: 8px; background: var(--color-accent); }
+.particle-2 { top: 38%; left: 26%; width: 5px; height: 5px; background: #fff; opacity: 0.4; animation-delay: -2s; }
+.particle-3 { top: 62%; left: 18%; width: 10px; height: 10px; background: var(--color-coral); opacity: 0.5; animation-delay: -4s; }
+.particle-4 { top: 74%; left: 38%; width: 6px; height: 6px; background: var(--color-info); animation-delay: -1s; }
+.particle-5 { top: 18%; left: 72%; width: 4px; height: 4px; background: #fff; opacity: 0.35; animation-delay: -3s; }
+.particle-6 { top: 80%; left: 62%; width: 9px; height: 9px; background: var(--color-accent); opacity: 0.35; animation-delay: -5s; }
+
+@keyframes profile-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -14px, 0) scale(1.15);
+  }
+}
 /* 右侧 */
 .auth-panel {
   padding: 44px 40px 36px;
@@ -898,8 +956,19 @@ function handleLogout() {
   }
 
   .auth-brand {
-    padding: 32px 26px 36px;
-  }
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 36px 44px;
+  background:
+    radial-gradient(85% 70% at 86% 8%, color-mix(in oklab, var(--primitive-cyan) 32%, transparent) 0%, transparent 60%),
+    radial-gradient(80% 80% at 8% 100%, color-mix(in oklab, var(--primitive-coral) 24%, transparent) 0%, transparent 62%),
+    radial-gradient(70% 60% at 100% 96%, color-mix(in oklab, var(--color-accent) 20%, transparent) 0%, transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--color-brand) 92%, white) 0%, color-mix(in oklab, var(--color-brand) 88%, var(--primitive-blue)) 55%, color-mix(in oklab, var(--color-brand) 82%, var(--primitive-cyan)) 100%);
+  color: #fff;
+}
 
   .auth-panel {
     padding: 30px 26px;
