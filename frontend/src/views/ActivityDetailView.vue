@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Building2, CalendarClock, CheckCircle2, Clock3, MapPin, UserRound, UsersRound } from 'lucide-vue-next'
+import { ArrowLeft, Building2, CalendarClock, CheckCircle2, Clock3, MapPin, UserRound } from 'lucide-vue-next'
 import { cancelActivity, getActivityById, getMyActivities, joinActivity } from '../api/activity.js'
 import { useAuth } from '../stores/auth.js'
 import { formatDateTime, formatFullDateTime, statusMeta } from '../utils/activity.js'
@@ -19,10 +19,7 @@ const errorMessage = ref('')
 const operationError = ref('')
 const operationMessage = ref('')
 
-const status = computed(() => statusMeta(activity.value?.status))
-const coverStyle = computed(() =>
-  activity.value?.image ? { '--activity-cover': `url("${activity.value.image}")` } : {}
-)
+const status = computed(() => statusMeta(activity.value?.status))
 const buttonText = computed(() => {
   if (operating.value) return activity.value?.joined ? '正在取消…' : '正在报名…'
   if (activity.value?.status === 'ended') return '活动已结束'
@@ -134,41 +131,43 @@ useAutoRefresh(refreshDetail)
       </section>
 
       <div class="detail-layout">
-        <div class="detail-image-wrap" :style="coverStyle">
+        <div class="detail-image-wrap">
           <img :src="activity.image" :alt="`${activity.title}活动配图`" class="detail-image" />
         </div>
 
         <section class="detail-info" aria-label="活动基本信息">
+
+          <div class="detail-info-head">
+            <span class="detail-info-title">活动信息</span>
+            <span class="detail-info-count">已报名 <strong>{{ activity.joinCount ?? 0 }}</strong> 人</span>
+          </div>
+
           <dl class="detail-list">
             <div>
-              <dt><CalendarClock :size="16" aria-hidden="true" />开始时间</dt>
+              <dt><CalendarClock :size="18" aria-hidden="true" />开始时间</dt>
               <dd>{{ formatFullDateTime(activity.startTime) }}</dd>
             </div>
             <div>
-              <dt><Clock3 :size="16" aria-hidden="true" />结束时间</dt>
+              <dt><Clock3 :size="18" aria-hidden="true" />结束时间</dt>
               <dd>{{ formatFullDateTime(activity.endTime) }}</dd>
             </div>
             <div>
-              <dt><MapPin :size="16" aria-hidden="true" />活动地点</dt>
+              <dt><MapPin :size="18" aria-hidden="true" />活动地点</dt>
               <dd>{{ activity.location }}</dd>
             </div>
             <div>
-              <dt><Building2 :size="16" aria-hidden="true" />主办学院</dt>
+              <dt><Building2 :size="18" aria-hidden="true" />主办学院</dt>
               <dd>{{ activity.college }}</dd>
             </div>
             <div>
-              <dt><UserRound :size="16" aria-hidden="true" />主办方</dt>
+              <dt><UserRound :size="18" aria-hidden="true" />主办方</dt>
               <dd>{{ activity.organizer }}</dd>
-            </div>
-            <div>
-              <dt><UsersRound :size="16" aria-hidden="true" />报名人数</dt>
-              <dd>{{ activity.joinCount ?? 0 }} 人</dd>
             </div>
           </dl>
 
           <div class="join-panel">
             <p v-if="activity.joined" class="joined-message">
-              <CheckCircle2 :size="16" aria-hidden="true" />你已参加本场活动
+              <CheckCircle2 :size="18" aria-hidden="true" />你已参加本场活动
             </p>
             <button
               type="button"
