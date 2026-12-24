@@ -22,7 +22,7 @@ public class UserUpdateRequest {
     @Size(max = 255, message = "个人简介最多 255 个字符")
     private String bio;
 
-    @Size(max = 255, message = "头像地址过长")
+    @Size(max = 2_000_000, message = "头像图片过大，请压缩后再试")
     private String avatar;
 
     public String getNickname() { return nickname; }

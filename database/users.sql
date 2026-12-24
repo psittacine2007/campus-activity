@@ -19,9 +19,12 @@ CREATE TABLE IF NOT EXISTS users (
   email      VARCHAR(100)                     COMMENT '邮箱',
   phone      VARCHAR(20)                      COMMENT '手机号',
   bio        VARCHAR(255)                     COMMENT '个人简介',
-  avatar     VARCHAR(255)                     COMMENT '头像地址',
+  avatar     MEDIUMTEXT                       COMMENT '头像：URL 或 data:image base64',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 兼容旧库：头像改为 MEDIUMTEXT，支持前端粘贴图片后保存的 base64 数据
+ALTER TABLE users MODIFY COLUMN avatar MEDIUMTEXT COMMENT '头像：URL 或 data:image base64';
 
 
 -- 已有数据库升级：若 users 缺少 role 字段则自动补上（兼容之前执行过 init.sql 的库）
