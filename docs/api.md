@@ -317,7 +317,7 @@ GET /api/activities?keyword=&category=&status=&college=&sort=
 
 | 字段 | 说明 |
 |---|---|
-| status | 后端按 `now` 与 start/end 计算，前端不计算 |
+| status | 后端按 `now` 与 start/end 实时计算，前端不计算；前端列表、详情、我的活动每 60 秒及切回页面时自动重新请求 |
 | joined | 当前登录用户是否已报名；未登录时恒为 false |
 | joinCount | 报名人数，用于热门排序和展示 |
 

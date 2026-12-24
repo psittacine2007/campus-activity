@@ -6,6 +6,7 @@ import { cancelActivity, getActivityById, getMyActivities, joinActivity } from '
 import { useAuth } from '../stores/auth.js'
 import { formatDateTime, formatFullDateTime, statusMeta } from '../utils/activity.js'
 import { rememberActivity } from '../utils/recentlyViewed.js'
+import { useAutoRefresh } from '../utils/autoRefresh.js'
 import LoadingState from '../components/LoadingState.vue'
 
 const route = useRoute()
@@ -38,6 +39,19 @@ async function loadDetail() {
     errorMessage.value = error.userMessage || '活动详情加载失败'
   } finally {
     loading.value = false
+  }
+}
+
+async function refreshDetail() {
+  if (loading.value || operating.value) return
+  const activityId = route.params.id
+  try {
+    const data = await getActivityById(activityId)
+    if (String(route.params.id) === String(activityId)) {
+      activity.value = data
+    }
+  } catch {
+    // 自动刷新失败时保留当前详情，避免打断阅读。
   }
 }
 
@@ -91,6 +105,7 @@ async function findTimeConflict(currentActivity) {
 
 onMounted(loadDetail)
 watch(() => route.params.id, loadDetail)
+useAutoRefresh(refreshDetail)
 </script>
 
 <template>
@@ -112,7 +127,7 @@ watch(() => route.params.id, loadDetail)
         <div>
           <div class="card-labels">
             <span class="category-label">{{ activity.category }}</span>
-            <span class="status-badge" :class="status.className">{{ status.label }}</span>
+            <span class="status-badge" :class="status.className" title="状态按当前时间自动计算">{{ status.label }}</span>
           </div>
           <h1>{{ activity.title }}</h1>
         </div>

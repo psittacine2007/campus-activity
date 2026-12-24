@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { CalendarDays, List as ListIcon } from 'lucide-vue-next'
 import { cancelActivity, getMyActivities } from '../api/activity.js'
 import { STATUS_OPTIONS } from '../utils/activity.js'
+import { useAutoRefresh } from '../utils/autoRefresh.js'
 import ActivityCard from '../components/ActivityCard.vue'
 import ActivityCalendar from '../components/ActivityCalendar.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -33,6 +34,21 @@ async function loadMyActivities() {
   }
 }
 
+async function refreshMyActivities() {
+  if (loading.value || cancellingId.value) return
+  const status = selectedStatus.value
+  try {
+    const data = await getMyActivities(status)
+    if (status === selectedStatus.value) {
+      activities.value = data
+    }
+  } catch (error) {
+    if (error.httpStatus === 401) {
+      router.push({ name: 'login', query: { redirect: '/my-activities' } })
+    }
+  }
+}
+
 async function handleCancel(id) {
   cancellingId.value = id
   actionMessage.value = ''
@@ -54,6 +70,7 @@ function goBrowse() {
 
 onMounted(loadMyActivities)
 watch(selectedStatus, loadMyActivities)
+useAutoRefresh(refreshMyActivities)
 </script>
 
 <template>
@@ -63,7 +80,7 @@ watch(selectedStatus, loadMyActivities)
         <p class="section-kicker">MY SCHEDULE</p>
         <h1>我的活动</h1>
       </div>
-      <p>这里只显示当前账号已报名的活动。取消参加后，列表与活动详情会同步更新。</p>
+      <p>这里只显示当前账号已报名的活动。取消参加后，列表与活动详情会同步更新；活动状态会按当前时间自动更新。</p>
     </section>
 
     <div class="activities-toolbar">

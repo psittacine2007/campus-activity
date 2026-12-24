@@ -11,6 +11,7 @@ import EmptyState from '../components/EmptyState.vue'
 import LoadingState from '../components/LoadingState.vue'
 import { clearRecentlyViewed, loadRecentlyViewed } from '../utils/recentlyViewed.js'
 import { buildRecommendations } from '../utils/recommendation.js'
+import { useAutoRefresh } from '../utils/autoRefresh.js'
 
 const { auth } = useAuth()
 const activities = ref([])
@@ -58,6 +59,19 @@ async function loadActivities() {
   }
 }
 
+async function refreshActivities() {
+  if (loading.value) return
+  const currentRequest = ++requestSequence
+  try {
+    const data = await getActivities(filters)
+    if (currentRequest === requestSequence) {
+      activities.value = data
+    }
+  } catch {
+    // 自动刷新失败时保留当前列表，避免打断用户。
+  }
+}
+
 async function loadRecommendations() {
   const currentRequest = ++recommendationSequence
   const recent = loadRecentlyViewed()
@@ -101,6 +115,11 @@ onMounted(() => {
 watch(() => auth.token, () => {
   recentlyViewed.value = loadRecentlyViewed()
   loadActivities()
+  loadRecommendations()
+})
+
+useAutoRefresh(() => {
+  refreshActivities()
   loadRecommendations()
 })
 </script>
@@ -168,6 +187,7 @@ watch(() => auth.token, () => {
       <p v-if="!loading && !errorMessage" aria-live="polite">
         共找到 <strong>{{ activities.length }}</strong> 场活动
         <span v-if="activeFilterCount">｜已应用 {{ activeFilterCount }} 个条件</span>
+        <span class="auto-refresh-note">状态按当前时间自动更新</span>
       </p>
       <button type="button" class="text-button reset-button" @click="resetFilters">
         <RotateCcw :size="16" aria-hidden="true" />重置条件
@@ -294,6 +314,13 @@ watch(() => auth.token, () => {
   margin: 0;
   color: var(--color-brand);
   font-size: 26px;
+}
+
+.auto-refresh-note {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--color-border);
+  font-size: 12px;
 }
 
 @media (max-width: 720px) {
