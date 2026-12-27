@@ -1,5 +1,6 @@
 package com.campus.activity;
 
+import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
@@ -18,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -184,6 +187,49 @@ class AdminActivityApiTests {
                 .andExpect(jsonPath("$.data.status", is("ended")))
                 .andExpect(jsonPath("$.data.joined", is(true)))
                 .andExpect(jsonPath("$.data.joinCount", is(1)));
+
+        mockMvc.perform(get("/api/users/me/notifications").header("Authorization", USER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].type", is("reschedule")))
+                .andExpect(jsonPath("$.data[0].title", is("活动改期通知")))
+                .andExpect(jsonPath("$.data[0].isRead", is(false)));
+    }
+
+    @Test
+    void shouldAllowRescheduleAndNotifyConflictingUser() throws Exception {
+        mockMvc.perform(post("/api/activities/1/join").header("Authorization", USER))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/activities/4/join").header("Authorization", USER))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/admin/activities/1")
+                        .header("Authorization", ADMIN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(activityBody("冲突改期活动", "2099-02-01T09:00:00", "2099-02-01T10:00:00")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message", is("活动已更新")));
+
+        MvcResult notifications = mockMvc.perform(get("/api/users/me/notifications").header("Authorization", USER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].type", is("reschedule_conflict")))
+                .andExpect(jsonPath("$.data[0].title", is("活动时间冲突提醒")))
+                .andExpect(jsonPath("$.data[0].isRead", is(false)))
+                .andExpect(jsonPath("$.data[0].relatedActivityId", is(4)))
+                .andExpect(jsonPath("$.data[0].content", containsString("图书馆整理志愿活动")))
+                .andReturn();
+
+        Integer notificationId = JsonPath.read(
+                notifications.getResponse().getContentAsString(),
+                "$.data[0].id"
+        );
+        mockMvc.perform(put("/api/users/me/notifications/" + notificationId + "/read")
+                        .header("Authorization", USER))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/users/me/notifications/unread-count").header("Authorization", USER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", is(0)));
     }
 
     @Test

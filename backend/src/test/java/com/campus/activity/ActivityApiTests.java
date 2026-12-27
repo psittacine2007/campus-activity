@@ -2,6 +2,7 @@ package com.campus.activity;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import com.campus.activity.mapper.UserActivityMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +39,9 @@ class ActivityApiTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private UserActivityMapper userActivityMapper;
 
     @Test
     void shouldListAndFilterActivitiesWithLowercaseStatus() throws Exception {
@@ -167,6 +171,17 @@ class ActivityApiTests {
         // 不同用户不受影响，USER_TWO 可以正常报名活动 2。
         mockMvc.perform(post("/api/activities/2/join").header("Authorization", USER_TWO))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldIgnoreEndedActivitiesWhenCheckingJoinConflict() throws Exception {
+        // 直接插入一条已结束活动的报名记录，模拟历史行程。
+        userActivityMapper.insert(1L, 3L);
+
+        // 活动 3 已结束但时间上覆盖活动 2；历史活动不应阻止当前/未来报名。
+        mockMvc.perform(post("/api/activities/2/join").header("Authorization", USER_ONE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code", is(200)));
     }
 
     @Test

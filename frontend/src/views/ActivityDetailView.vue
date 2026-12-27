@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Building2, CalendarClock, CheckCircle2, Clock3, MapPin, UserRound } from 'lucide-vue-next'
+import { ArrowLeft, Building2, CalendarClock, CheckCircle2, Clock3, ImageOff, MapPin, UserRound } from 'lucide-vue-next'
 import { cancelActivity, getActivityById, getMyActivities, joinActivity } from '../api/activity.js'
 import { useAuth } from '../stores/auth.js'
 import { formatDateTime, formatFullDateTime, statusMeta } from '../utils/activity.js'
@@ -19,7 +19,7 @@ const errorMessage = ref('')
 const operationError = ref('')
 const operationMessage = ref('')
 
-const status = computed(() => statusMeta(activity.value?.status))
+const status = computed(() => statusMeta(activity.value?.status))
 const buttonText = computed(() => {
   if (operating.value) return activity.value?.joined ? '正在取消…' : '正在报名…'
   if (activity.value?.status === 'ended') return '活动已结束'
@@ -91,8 +91,11 @@ async function findTimeConflict(currentActivity) {
   const myActivities = await getMyActivities('')
   const currentStart = new Date(currentActivity.startTime).getTime()
   const currentEnd = new Date(currentActivity.endTime).getTime()
+  const now = Date.now()
   return myActivities.find((item) => {
     if (String(item.id) === String(currentActivity.id)) return false
+    // 已经结束的活动只属于历史行程，不再阻止当前或未来的报名。
+    if (new Date(item.endTime).getTime() <= now) return false
     const itemStart = new Date(item.startTime).getTime()
     const itemEnd = new Date(item.endTime).getTime()
     return currentStart < itemEnd && currentEnd > itemStart
@@ -135,7 +138,16 @@ useAutoRefresh(refreshDetail)
 
       <div class="detail-layout">
         <div class="detail-image-wrap">
-          <img :src="activity.image" :alt="`${activity.title}活动配图`" class="detail-image" />
+          <img
+            v-if="activity.image"
+            :src="activity.image"
+            :alt="`${activity.title}活动配图`"
+            class="detail-image"
+          />
+          <div v-else class="detail-image-placeholder">
+            <ImageOff :size="38" aria-hidden="true" />
+            <span>该活动暂未设置封面</span>
+          </div>
         </div>
 
         <section class="detail-info" aria-label="活动基本信息">

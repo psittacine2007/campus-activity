@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowUpRight, Building2, CalendarCheck2, Clock3, MapPin, UserCheck, UsersRound } from 'lucide-vue-next'
+import { ArrowUpRight, Building2, CalendarCheck2, Clock3, ImageOff, MapPin, UserCheck, UsersRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { formatDateTime, statusMeta } from '../utils/activity.js'
 
@@ -25,7 +25,11 @@ const coverStyle = computed(() =>
       tabindex="-1"
       aria-hidden="true"
     >
-      <img :src="activity.image" :alt="`${activity.title}活动配图`" class="card-image" />
+      <img v-if="activity.image" :src="activity.image" :alt="`${activity.title}活动配图`" class="card-image" />
+      <div v-else class="card-image card-image-placeholder">
+        <ImageOff :size="28" aria-hidden="true" />
+        <span>暂无封面</span>
+      </div>
     </RouterLink>
     <div class="card-body">
       <div class="card-labels">

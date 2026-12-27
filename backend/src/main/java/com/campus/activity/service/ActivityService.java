@@ -9,17 +9,27 @@ import com.campus.activity.entity.ActivityStatus;
 import com.campus.activity.mapper.ActivityMapper;
 import com.campus.activity.mapper.UserActivityMapper;
 import com.campus.activity.mapper.UserMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 public class ActivityService {
+    private static final Logger log = LoggerFactory.getLogger(ActivityService.class);
+    private static final String ACTIVITY_UPLOAD_PREFIX = "/uploads/activities/";
     private static final Set<String> ALLOWED_STATUS = Set.of("upcoming", "ongoing", "ended");
     private static final Set<String> ALLOWED_SORT = Set.of("time", "hot");
     private static final Set<String> ALLOWED_CATEGORIES = Set.of("学术讲座", "文体活动", "志愿活动", "社团活动");
@@ -27,13 +37,19 @@ public class ActivityService {
     private final ActivityMapper activityMapper;
     private final UserActivityMapper userActivityMapper;
     private final UserMapper userMapper;
+    private final NotificationService notificationService;
+
+    @Value("${app.upload.dir:uploads}")
+    private String uploadDir;
 
     public ActivityService(ActivityMapper activityMapper,
                            UserActivityMapper userActivityMapper,
-                           UserMapper userMapper) {
+                           UserMapper userMapper,
+                           NotificationService notificationService) {
         this.activityMapper = activityMapper;
         this.userActivityMapper = userActivityMapper;
         this.userMapper = userMapper;
+        this.notificationService = notificationService;
     }
 
     public List<ActivityResponse> list(ActivityQuery query, Long userId) {
@@ -71,10 +87,10 @@ public class ActivityService {
         if (userActivityMapper.countByUserAndActivity(userId, activityId) > 0) {
             throw BusinessException.badRequest("已报名该活动");
         }
-        String conflictTitle = userActivityMapper.findConflictingActivityTitle(userId, activityId);
-        if (conflictTitle != null) {
+        List<Activity> conflicts = userActivityMapper.findConflictingActivities(userId, activityId);
+        if (!conflicts.isEmpty()) {
             throw BusinessException.badRequest(
-                    "该活动与已报名活动「" + conflictTitle + "」时间冲突，同一时间只能参加一项活动"
+                    "该活动与已报名活动「" + conflicts.get(0).getTitle() + "」时间冲突，同一时间只能参加一项活动"
             );
         }
         try {
@@ -118,15 +134,28 @@ public List<ActivityResponse> adminList() {
     public ActivityResponse update(Long id, ActivitySaveRequest req) {
         validateSaveRequest(req);
         Activity activity = getActivityOrThrow(id, null);
+        String oldImage = activity.getImage();
+        LocalDateTime oldStart = activity.getStartTime();
+        LocalDateTime oldEnd = activity.getEndTime();
+        boolean timeChanged = !Objects.equals(activity.getStartTime(), req.getStartTime())
+                || !Objects.equals(activity.getEndTime(), req.getEndTime());
         applySaveRequest(activity, req);
         activityMapper.update(activity);
+        if (!Objects.equals(oldImage, activity.getImage())) {
+            deleteUploadedCover(oldImage);
+        }
+        if (timeChanged) {
+            // 改期不再直接拒绝，改为通知所有已报名用户；冲突通知由用户自行决定取消哪一项。
+            notificationService.notifyRescheduled(activity, oldStart, oldEnd);
+        }
         return ActivityResponse.from(activityMapper.selectById(id, null), LocalDateTime.now());
     }
 
     @Transactional
     public boolean delete(Long id) {
-        getActivityOrThrow(id, null);
+        Activity activity = getActivityOrThrow(id, null);
         activityMapper.deleteById(id);
+        deleteUploadedCover(activity.getImage());
         return true;
     }
 
@@ -158,6 +187,30 @@ public List<ActivityResponse> adminList() {
             throw BusinessException.notFound("活动不存在");
         }
         return activity;
+    }
+
+    private void deleteUploadedCover(String image) {
+        if (image == null || !image.startsWith(ACTIVITY_UPLOAD_PREFIX)) {
+            return;
+        }
+        String filename = image.substring(ACTIVITY_UPLOAD_PREFIX.length());
+        if (filename.isEmpty() || filename.contains("/") || filename.contains("\\") || filename.contains("..")) {
+            log.warn("跳过可疑的活动封面路径：{}", image);
+            return;
+        }
+        Path directory = Paths.get(uploadDir, "activities").toAbsolutePath().normalize();
+        Path file = directory.resolve(filename).normalize();
+        if (!file.startsWith(directory)) {
+            log.warn("跳过越界的活动封面路径：{}", image);
+            return;
+        }
+        try {
+            if (Files.deleteIfExists(file)) {
+                log.info("已删除活动封面文件：{}", file);
+            }
+        } catch (IOException exception) {
+            log.warn("删除活动封面文件失败：{}", file, exception);
+        }
     }
 
     private void normalizeQuery(ActivityQuery query) {

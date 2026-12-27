@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS user_activity;
 DROP TABLE IF EXISTS activities;
 DROP TABLE IF EXISTS users;
@@ -38,4 +39,19 @@ CREATE TABLE user_activity (
     CONSTRAINT uk_user_activity UNIQUE (user_id, activity_id),
     CONSTRAINT fk_test_activity_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_test_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    type VARCHAR(32) NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    content VARCHAR(500) NOT NULL,
+    activity_id INT,
+    related_activity_id INT,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_test_notification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_test_notification_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE SET NULL,
+    CONSTRAINT fk_test_notification_related FOREIGN KEY (related_activity_id) REFERENCES activities(id) ON DELETE SET NULL
 );

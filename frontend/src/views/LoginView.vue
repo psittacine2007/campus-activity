@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, LogIn, User } from 'lucide-vue-next'
 import { loginRequest } from '../api/auth.js'
+import { getActivities } from '../api/activity.js'
 import { useAuth } from '../stores/auth.js'
 
 const route = useRoute()
@@ -14,6 +15,7 @@ const password = ref('')
 const showPassword = ref(false)
 const submitting = ref(false)
 const errorMessage = ref('')
+const activityCount = ref(null)
 
 // 输入时清除上一次的错误提示
 watch([username, password], () => {
@@ -21,6 +23,15 @@ watch([username, password], () => {
 })
 
 const justRegistered = computed(() => route.query.registered === '1')
+
+onMounted(async () => {
+  try {
+    const activities = await getActivities()
+    activityCount.value = activities.length
+  } catch {
+    // 统计接口失败时保留默认展示，不影响登录。
+  }
+})
 
 function fillDemoAccount(kind = 'user') {
   username.value = kind === 'admin' ? 'admin' : 'tom'
@@ -65,7 +76,7 @@ async function handleLogin() {
         <p class="brand-desc">浏览活动、在线报名、管理你的个人计划</p>
 
         <ul class="brand-stats">
-          <li><strong>20</strong><span>场活动</span></li>
+          <li><strong>{{ activityCount ?? 20 }}</strong><span>场活动</span></li>
           <li><strong>4</strong><span>种类别</span></li>
           <li><strong>3</strong><span>种状态</span></li>
         </ul>

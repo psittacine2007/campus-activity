@@ -1,9 +1,12 @@
 package com.campus.activity.mapper;
 
+import com.campus.activity.entity.Activity;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 public interface UserActivityMapper {
 
@@ -11,11 +14,11 @@ public interface UserActivityMapper {
     int countByUserAndActivity(@Param("userId") Long userId, @Param("activityId") Long activityId);
 
     /**
-     * 查询当前用户已报名的其他活动中，与指定活动时间区间重叠的第一场活动标题。
+     * 查询当前用户已报名的其他活动中，与指定活动时间区间重叠且尚未结束的活动。
      * 区间重叠判断：other.start < current.end AND other.end > current.start。
      */
     @Select("""
-            SELECT a.title
+            SELECT a.*
             FROM user_activity ua
             JOIN activities a ON a.id = ua.activity_id
             JOIN activities c ON c.id = #{activityId}
@@ -23,10 +26,13 @@ public interface UserActivityMapper {
               AND ua.activity_id <> #{activityId}
               AND a.start_time < c.end_time
               AND a.end_time > c.start_time
-            ORDER BY a.start_time
-            LIMIT 1
+              AND a.end_time > NOW()
+            ORDER BY a.start_time, a.id
             """)
-    String findConflictingActivityTitle(@Param("userId") Long userId, @Param("activityId") Long activityId);
+    List<Activity> findConflictingActivities(@Param("userId") Long userId, @Param("activityId") Long activityId);
+
+    @Select("SELECT user_id FROM user_activity WHERE activity_id = #{activityId} ORDER BY user_id")
+    List<Long> findUserIdsByActivityId(@Param("activityId") Long activityId);
 
     @Insert("INSERT INTO user_activity(user_id, activity_id, created_at) VALUES(#{userId}, #{activityId}, NOW())")
     int insert(@Param("userId") Long userId, @Param("activityId") Long activityId);

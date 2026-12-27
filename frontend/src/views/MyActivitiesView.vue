@@ -1,16 +1,18 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { CalendarDays, Info, List as ListIcon } from 'lucide-vue-next'
+import { Bell, CalendarDays, Info, List as ListIcon } from 'lucide-vue-next'
 import { cancelActivity, getMyActivities } from '../api/activity.js'
 import { STATUS_OPTIONS } from '../utils/activity.js'
 import { useAutoRefresh } from '../utils/autoRefresh.js'
+import { useNotifications } from '../stores/notifications.js'
 import ActivityCard from '../components/ActivityCard.vue'
 import ActivityCalendar from '../components/ActivityCalendar.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingState from '../components/LoadingState.vue'
 
 const router = useRouter()
+const { unreadCount } = useNotifications()
 const activities = ref([])
 const selectedStatus = ref('')
 const loading = ref(true)
@@ -86,6 +88,19 @@ useAutoRefresh(refreshMyActivities)
       </div>
     </section>
 
+    <div v-if="unreadCount > 0" class="notification-banner">
+      <div class="notification-banner-copy">
+        <Bell :size="20" aria-hidden="true" />
+        <div>
+          <strong>你有 {{ unreadCount }} 条未读通知</strong>
+          <span>可能是活动改期或时间冲突提醒，请及时查看。</span>
+        </div>
+      </div>
+      <RouterLink to="/notifications" class="button button-small button-outline">
+        查看通知
+      </RouterLink>
+    </div>
+
     <div class="activities-toolbar">
       <div class="status-tabs" role="group" aria-label="按活动状态筛选">
         <button
@@ -152,6 +167,37 @@ useAutoRefresh(refreshMyActivities)
 </template>
 
 <style scoped>
+.notification-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in oklab, var(--color-brand) 25%, var(--color-border));
+  border-left: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--color-info) 32%, white);
+}
+
+.notification-banner-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-brand);
+}
+
+.notification-banner-copy div {
+  display: grid;
+  gap: 2px;
+}
+
+.notification-banner-copy span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
 .my-activities-page {
   padding-block: 32px 56px;
 }

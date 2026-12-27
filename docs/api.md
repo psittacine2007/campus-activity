@@ -357,7 +357,9 @@ Authorization: Bearer <token>
 | 活动不存在 | 404 | 活动不存在 |
 | 重复报名 | 400 | 已报名该活动 |
 | 活动已结束 | 400 | 活动已结束，无法报名 |
-| 与已报名活动时间冲突 | 400 | 该活动与已报名活动「活动标题」时间冲突，同一时间只能参加一项活动 |
+| 与已报名且未结束活动时间冲突 | 400 | 该活动与已报名活动「活动标题」时间冲突，同一时间只能参加一项活动 |
+
+> 时间冲突只比较尚未结束的活动（`end_time > NOW()`）；已经结束的活动视为历史行程，不再阻挡当前或未来报名。
 
 ---
 
@@ -446,6 +448,7 @@ Content-Type: application/json
 - 请求体字段与新增一致；会整体更新标题、类别、学院、图片、地点、时间、简介、主办方
 - 修改开始/结束时间后，`upcoming / ongoing / ended` 自动重新计算
 - 不影响已有报名记录，`joinCount` 保持
+- 修改时间后，所有已报名用户都会收到站内通知；如果新时间与该用户的其他未结束活动重叠，则发送 `reschedule_conflict` 冲突通知，由用户自行决定取消哪一项，后端不会自动取消报名
 - 成功 `message` 为 `活动已更新`；活动不存在返回 `404 活动不存在`
 
 ### 3.9 管理员删除活动
@@ -474,6 +477,7 @@ Content-Type: multipart/form-data
 - 文件保存到 `app.upload.dir/activities/`，默认是项目根目录下的 `uploads/activities/`
 - 成功响应 `data` 为上传后的站内路径，例如 `/uploads/activities/<uuid>.jpg`，可直接作为活动 `image` 提交
 - 通过 `/uploads/**` 静态访问；Vite 开发服务器已把 `/uploads` 代理到 8080
+- 删除活动或更换封面时，后端会清理 `uploads/activities/` 下对应的旧上传文件
 
 ```json
 {
@@ -482,6 +486,32 @@ Content-Type: multipart/form-data
   "data": "/uploads/activities/3f8c2a1b9d7e4c6f8a1b2c3d4e5f6a7b.jpg"
 }
 ```
+
+### 3.11 站内通知
+
+以下接口都需要登录，且只能访问当前用户自己的通知。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/users/me/notifications` | 通知列表，未读在前，按创建时间倒序 |
+| GET | `/api/users/me/notifications/unread-count` | 当前用户未读通知数 |
+| PUT | `/api/users/me/notifications/{id}/read` | 单条通知标为已读；不存在或不属于当前用户返回 `404 通知不存在` |
+| PUT | `/api/users/me/notifications/read-all` | 当前用户全部通知标为已读 |
+
+通知字段：
+
+| 字段 | 说明 |
+|---|---|
+| id | 通知 ID |
+| type | `reschedule` 改期通知 / `reschedule_conflict` 冲突通知 |
+| title | 通知标题 |
+| content | 通知正文，包含改期前后时间、冲突活动标题和处理建议 |
+| activityId | 被改期的活动 ID，可用于跳转 |
+| relatedActivityId | 冲突的另一活动 ID，仅冲突通知有值 |
+| isRead | 是否已读 |
+| createdAt | 创建时间 |
+
+> 管理员改期不会自动取消任何报名。冲突通知会引导用户前往「我的活动」，由用户自行保留一项并取消另一项。
 
 ## 四、数据模型
 
@@ -537,6 +567,27 @@ CREATE TABLE user_activity (
 
 > `UNIQUE(user_id, activity_id)` 是防重复报名的最后一道防线，Service 里也要先判断一次。
 
+### 4.4 notifications（站内通知）
+
+```sql
+CREATE TABLE notifications (
+  id                  INT PRIMARY KEY AUTO_INCREMENT,
+  user_id             INT NOT NULL,
+  type                VARCHAR(32) NOT NULL,          -- reschedule / reschedule_conflict
+  title               VARCHAR(120) NOT NULL,
+  content             VARCHAR(500) NOT NULL,
+  activity_id         INT,
+  related_activity_id INT,
+  is_read             TINYINT(1) NOT NULL DEFAULT 0,
+  created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notifications_activity FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE SET NULL,
+  CONSTRAINT fk_notifications_related_activity FOREIGN KEY (related_activity_id) REFERENCES activities(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+> 通知与用户、活动之间使用外键；删除活动时通知保留但活动 ID 置空，删除用户时级联删除通知。
+
 ---
 
 ## 五、前端对接约定
@@ -583,9 +634,9 @@ request.interceptors.response.use(
 | 最近浏览 | `localStorage` | 进入活动详情时记录；活动列表页展示最近 6 条，支持一键清空 |
 | 我的活动月历 | `GET /api/users/me/activities` | 按 `startTime` 日期分组，支持切换月份、回到今天和点击日期查看当天活动 |
 | 猜你喜欢 / 近期热门 | `GET /api/activities?status=upcoming`、`GET /api/users/me/activities`、最近浏览 | 按已报名活动类别与学院、最近浏览类别和报名人数计算得分，取前 3 条；无个性化信号时展示近期热门 |
-| 报名时间冲突校验 | 前端报名前查询 `GET /api/users/me/activities`；后端报名接口再次校验 | 前端发现时间重叠时提示无法报名；后端校验失败返回 400，保证任一时刻只能参加一项活动 |
+| 报名时间冲突校验与改期通知 | 前端报名前查询 `GET /api/users/me/activities`；后端报名接口再次校验；管理员改期后生成通知 | 只比较尚未结束的活动；报名冲突时拒绝新报名；管理员改期不拦截，改为通知已报名用户，由用户自行决定取消哪一项 |
 
-> 推荐与冲突检查失败时不会改变后端报名数据。报名接口由 JWT、活动状态、时间冲突校验、用户行锁和唯一约束共同保证最终一致性。
+> 推荐与冲突检查失败时不会改变后端报名数据。报名接口由 JWT、活动状态、时间冲突校验、用户行锁和唯一约束共同保证最终一致性；管理员改期通过站内通知让用户自行处理冲突。
 
 ## 七、变更记录
 

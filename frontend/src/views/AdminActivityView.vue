@@ -152,6 +152,7 @@ function validateForm() {
   if (!form.value.location.trim()) return '活动地点不能为空'
   if (!form.value.startTime) return '开始时间不能为空'
   if (!form.value.endTime) return '结束时间不能为空'
+  if (!form.value.image.trim()) return '请先上传封面图片'
   if (new Date(form.value.endTime) <= new Date(form.value.startTime)) {
     return '结束时间必须晚于开始时间'
   }
@@ -237,7 +238,7 @@ useAutoRefresh(() => {
       <div>
         <p class="section-kicker">ADMIN CONSOLE</p>
         <h1>活动管理</h1>
-        <p>管理员可新增、编辑和删除活动；修改开始/结束时间后，活动状态会自动重新计算。</p>
+        <p>管理员可新增、编辑和删除活动；修改时间后状态会自动重新计算，并通知已报名用户；若产生冲突由用户自行决定保留哪一项。</p>
       </div>
       <div class="admin-heading-actions">
         <button
@@ -456,6 +457,10 @@ useAutoRefresh(() => {
               :disabled="submitting"
             />
           </div>
+
+          <p class="admin-hint full">
+            修改活动时间后，系统会向已报名用户发送通知；如果新时间与其他已报名活动冲突，用户会收到冲突提醒并自行决定保留哪一项，不会自动取消报名。
+          </p>
 
           <div class="admin-field full">
             <label>封面图片</label>

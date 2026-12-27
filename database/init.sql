@@ -6,7 +6,7 @@
 --
 -- 说明：
 --   1. 脚本可重复执行（CREATE IF NOT EXISTS + INSERT ... ON DUPLICATE KEY）
---   2. 执行顺序：users → activities → user_activity（外键依赖）
+--   2. 执行顺序：users → activities → user_activity → notifications（外键依赖）
 --   3. users 由乙负责，activities / user_activity 及活动数据由甲提供
 --   4. 活动时间基于执行时的 NOW() 生成，演示前重新执行可恢复三种状态
 -- ============================================================
@@ -115,7 +115,30 @@ CREATE TABLE IF NOT EXISTS user_activity (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户报名关系表';
 
 -- ============================================================
--- 4. 活动测试数据（甲提供，20 条）
+-- 4. notifications（站内通知）
+-- 管理员改期后通知已报名用户；冲突通知引导用户自行决定取消哪一项报名
+-- ============================================================
+CREATE TABLE IF NOT EXISTS notifications (
+  id                  INT PRIMARY KEY AUTO_INCREMENT COMMENT '通知 ID',
+  user_id             INT NOT NULL                   COMMENT '接收用户 ID',
+  type                VARCHAR(32) NOT NULL           COMMENT 'reschedule / reschedule_conflict',
+  title               VARCHAR(120) NOT NULL          COMMENT '通知标题',
+  content             VARCHAR(500) NOT NULL          COMMENT '通知正文',
+  activity_id         INT                            COMMENT '改期活动 ID',
+  related_activity_id INT                            COMMENT '冲突的另一活动 ID',
+  is_read             TINYINT(1) NOT NULL DEFAULT 0  COMMENT '是否已读',
+  created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  INDEX idx_notifications_user_read (user_id, is_read, created_at),
+  CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
+    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_notifications_activity FOREIGN KEY (activity_id)
+    REFERENCES activities(id) ON DELETE SET NULL,
+  CONSTRAINT fk_notifications_related_activity FOREIGN KEY (related_activity_id)
+    REFERENCES activities(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内通知表';
+
+-- ============================================================
+-- 5. 活动测试数据（甲提供，20 条）
 -- 覆盖 4 种类别、多个学院、upcoming / ongoing / ended 三种状态
 -- 使用相对时间，重复执行后仍保留三种状态
 -- ============================================================
