@@ -82,6 +82,19 @@ Write-Host ''
 if ((Test-Port 8080) -and (Test-Port 5173)) {
     Write-Host '就绪：http://localhost:5173' -ForegroundColor Green
     Write-Host '测试账号：tom / 123456'
+    $lanIps = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.IPAddress -notlike '127.*' -and
+            $_.IPAddress -notlike '169.254.*' -and
+            $_.InterfaceAlias -notmatch 'vEthernet|Loopback|Virtual|VMware|VirtualBox'
+        } |
+        Select-Object -ExpandProperty IPAddress -Unique
+    if ($lanIps) {
+        Write-Host ''
+        Write-Host '局域网访问（笔记本和教室电脑连同一个 WiFi 或手机热点）：' -ForegroundColor Cyan
+        foreach ($ip in $lanIps) { Write-Host "  http://$ip`:5173" }
+        Write-Host '打不开时请允许 Windows 防火墙放行 Node，或改用手机热点。' -ForegroundColor Yellow
+    }
     Start-Process 'http://localhost:5173'
 } else {
     Write-Host '启动失败，请检查：' -ForegroundColor Red
