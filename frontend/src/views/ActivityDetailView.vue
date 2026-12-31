@@ -269,12 +269,16 @@ useAutoRefresh(refreshDetail)
 }
 
 .detail-layout {
-  align-items: stretch;
+  align-items: start;
 }
 
 .detail-image-wrap {
   position: relative;
   isolation: isolate;
+  align-self: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   aspect-ratio: 16 / 9;
   min-height: 300px;
   overflow: hidden;
@@ -299,6 +303,7 @@ useAutoRefresh(refreshDetail)
 }
 
 .detail-info {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 22px 24px;
